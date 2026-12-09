@@ -1,5 +1,6 @@
 @props([
     'illustration' => 'default',
+    'demoImage' => null,
     'product' => null,
     'title' => 'Product Preview',
 ])
@@ -7,6 +8,10 @@
 @if($product && $product->image_url)
     <div class="rounded-4 overflow-hidden shadow-sm border bg-white p-2 text-center">
         <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="img-fluid rounded-3 w-100 object-fit-cover" style="max-height: 380px;">
+    </div>
+@elseif(!empty($demoImage))
+    <div class="rounded-4 overflow-hidden shadow-sm border bg-white p-2 text-center">
+        <img src="{{ asset($demoImage) }}" alt="{{ $title }}" class="img-fluid rounded-3 w-100 object-fit-cover" style="max-height: 380px;">
     </div>
 @else
     @php

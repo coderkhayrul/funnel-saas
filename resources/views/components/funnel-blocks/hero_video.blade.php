@@ -36,18 +36,38 @@
 
         <div class="row align-items-center g-4">
             <div class="col-12 col-lg-7">
-                <div class="rounded-4 border overflow-hidden shadow-lg p-4 p-lg-5 text-center d-flex flex-column align-items-center justify-content-center gap-3"
-                     style="background: linear-gradient(135deg, var(--tpl-surface, #1e293b), var(--tpl-primary, #0ea5e9)); min-height: 290px;">
-                    <div class="rounded-circle bg-white text-dark d-inline-flex align-items-center justify-content-center shadow" style="width: 72px; height: 72px;">
-                        <i class="bi bi-play-fill fs-1 text-primary"></i>
+                @if(!empty($block['demo_image']))
+                    <div class="rounded-4 border overflow-hidden shadow-lg position-relative bg-dark">
+                        <img src="{{ asset($block['demo_image']) }}"
+                             alt="{{ $block['video_title'] ?? ($block['heading'] ?? 'Demo Video') }}"
+                             class="img-fluid w-100 object-fit-cover opacity-75"
+                             style="min-height: 290px; max-height: 360px;">
+                        <div class="position-absolute top-50 start-50 translate-middle text-center w-100 px-3">
+                            <div class="rounded-circle bg-white text-dark d-inline-flex align-items-center justify-content-center shadow mb-2" style="width: 68px; height: 68px;">
+                                <i class="bi bi-play-fill fs-1 text-primary"></i>
+                            </div>
+                            <div class="text-white fw-bold fs-5 drop-shadow">{{ $block['video_title'] ?? 'লাইভ ডেমো ও আনবক্সিং ভিডিও' }}</div>
+                            @if(!empty($block['video_duration']))
+                                <span class="badge bg-dark bg-opacity-75 text-white px-3 py-2 mt-1">
+                                    <i class="bi bi-clock me-1"></i> {{ $block['video_duration'] }}
+                                </span>
+                            @endif
+                        </div>
                     </div>
-                    <div class="text-white fw-bold fs-5">{{ $block['video_title'] ?? 'লাইভ ডেমো ও আনবক্সিং ভিডিও' }}</div>
-                    @if(!empty($block['video_duration']))
-                        <span class="badge bg-dark bg-opacity-75 text-white px-3 py-2">
-                            <i class="bi bi-clock me-1"></i> {{ $block['video_duration'] }}
-                        </span>
-                    @endif
-                </div>
+                @else
+                    <div class="rounded-4 border overflow-hidden shadow-lg p-4 p-lg-5 text-center d-flex flex-column align-items-center justify-content-center gap-3"
+                         style="background: linear-gradient(135deg, var(--tpl-surface, #1e293b), var(--tpl-primary, #0ea5e9)); min-height: 290px;">
+                        <div class="rounded-circle bg-white text-dark d-inline-flex align-items-center justify-content-center shadow" style="width: 72px; height: 72px;">
+                            <i class="bi bi-play-fill fs-1 text-primary"></i>
+                        </div>
+                        <div class="text-white fw-bold fs-5">{{ $block['video_title'] ?? 'লাইভ ডেমো ও আনবক্সিং ভিডিও' }}</div>
+                        @if(!empty($block['video_duration']))
+                            <span class="badge bg-dark bg-opacity-75 text-white px-3 py-2">
+                                <i class="bi bi-clock me-1"></i> {{ $block['video_duration'] }}
+                            </span>
+                        @endif
+                    </div>
+                @endif
             </div>
 
             <div class="col-12 col-lg-5 d-flex flex-column gap-3">

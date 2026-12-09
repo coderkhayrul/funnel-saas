@@ -23,6 +23,7 @@
             ['label' => 'Billing & Ledger', 'icon' => 'bi-wallet2', 'route' => 'admin.billing.index', 'active' => 'admin.billing.*'],
             ['label' => 'Custom Domains', 'icon' => 'bi-globe2', 'route' => 'admin.domains.index', 'active' => 'admin.domains.*'],
             ['label' => 'Templates CMS', 'icon' => 'bi-palette2', 'route' => 'admin.templates.index', 'active' => 'admin.templates.*'],
+            ['label' => 'Central Site CMS', 'icon' => 'bi-window-sidebar', 'route' => 'admin.cms.index', 'active' => 'admin.cms.*'],
             ['label' => 'Global Settings', 'icon' => 'bi-sliders2-vertical', 'route' => 'admin.settings.index', 'active' => 'admin.settings.*'],
         ];
     @endphp

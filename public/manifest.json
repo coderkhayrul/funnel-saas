@@ -1,0 +1,24 @@
+{
+  "name": "FunnelSaaS — বাংলা ফানেল ও স্টোর বিল্ডার",
+  "short_name": "FunnelSaaS",
+  "description": "৩০ সেকেন্ডে হাই-কনভার্টিং বাংলা ল্যান্ডিং পেজ ও ১-স্টেপ ক্যাশ-অন-ডেলিভারি স্টোর তৈরি করুন।",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/images/demo/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/demo/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

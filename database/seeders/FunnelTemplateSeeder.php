@@ -12,7 +12,33 @@ class FunnelTemplateSeeder extends Seeder
      */
     public function run(): void
     {
+        $demoImages = [
+            'panjabi-royal' => 'images/demo/tpl-panjabi.png',
+            'intelligence-book-combo' => 'images/demo/tpl-book.png',
+            'portable-speaker-pro' => 'images/demo/tpl-speaker.png',
+            'royal-attar-perfume' => 'images/demo/tpl-attar.png',
+            'food-safety-cover' => 'images/demo/tpl-food-cover.png',
+            'iron-dish-rack' => 'images/demo/tpl-dish-rack.png',
+            'luxury-leather-belt' => 'images/demo/tpl-belt.png',
+            'digital-bundle-pro' => 'images/demo/tpl-digital.png',
+            'herbal-sugar-infusion' => 'images/demo/tpl-sugar-tea.png',
+            'smart-scalp-massager' => 'images/demo/tpl-scalp-massager.png',
+            'stress-relief-oil' => 'images/demo/tpl-stress-oil.png',
+            'organic-honey-combo' => 'images/demo/tpl-honey.png',
+            'posture-corrector-belt' => 'images/demo/tpl-posture.png',
+            'solar-motion-light' => 'images/demo/tpl-solar-light.png',
+            'herbal-hair-serum' => 'images/demo/tpl-hair-serum.png',
+        ];
+
         foreach ($this->templates() as $template) {
+            $demoImage = $demoImages[$template['slug']] ?? null;
+            if ($demoImage) {
+                $template['preview_image'] = $demoImage;
+                if (isset($template['default_blocks'][0]) && is_array($template['default_blocks'][0])) {
+                    $template['default_blocks'][0]['demo_image'] = $demoImage;
+                }
+            }
+
             FunnelTemplate::query()->updateOrCreate(
                 ['slug' => $template['slug']],
                 $template

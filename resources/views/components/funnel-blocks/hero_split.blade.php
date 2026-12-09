@@ -76,6 +76,7 @@
             <div class="col-12 col-lg-5">
                 <x-funnel-blocks.artwork
                     :illustration="$block['illustration'] ?? 'default'"
+                    :demo-image="$block['demo_image'] ?? null"
                     :product="$product"
                     :title="$product?->name ?? ($block['heading'] ?? 'Featured Product')"
                 />

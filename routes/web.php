@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminBillingController;
+use App\Http\Controllers\Admin\AdminCmsController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminDomainController;
 use App\Http\Controllers\Admin\AdminSettingsController;
@@ -25,6 +26,7 @@ use App\Livewire\Dashboard\FunnelBuilder;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/templates/{funnelTemplate:slug}/preview', [HomeController::class, 'previewTemplate'])->name('templates.preview');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
@@ -68,6 +70,13 @@ Route::middleware(['super_admin'])
 
         Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings.index');
         Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+
+        Route::get('/cms', [AdminCmsController::class, 'index'])->name('cms.index');
+        Route::put('/cms/hero', [AdminCmsController::class, 'updateHero'])->name('cms.hero.update');
+        Route::put('/cms/features', [AdminCmsController::class, 'updateFeatures'])->name('cms.features.update');
+        Route::put('/cms/pricing', [AdminCmsController::class, 'updatePricing'])->name('cms.pricing.update');
+        Route::put('/cms/social', [AdminCmsController::class, 'updateTestimonialsFaq'])->name('cms.social.update');
+        Route::put('/cms/contact', [AdminCmsController::class, 'updateContact'])->name('cms.contact.update');
     });
 
 // Merchant Dashboard (Tenant Subdomain Only)

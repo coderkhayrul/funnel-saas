@@ -31,24 +31,40 @@
             @endphp
             <div class="col-12 col-md-6 col-lg-4">
                 <div class="card h-100 border-0 shadow-sm overflow-hidden">
-                    <div class="p-4 text-white d-flex flex-column justify-content-between"
-                         style="background: linear-gradient(135deg, {{ $primary }}, {{ $accent }}); min-height: 140px;">
-                        <div class="d-flex align-items-center justify-content-between gap-2">
-                            <span class="badge bg-dark bg-opacity-50">{{ $template->category }}</span>
+                    @if(!empty($template->preview_image))
+                        <div class="position-relative bg-light">
+                            <img src="{{ asset($template->preview_image) }}" alt="{{ $template->name }}" class="img-fluid w-100 object-fit-cover" style="height: 175px;">
+                            <span class="badge bg-dark bg-opacity-75 position-absolute top-0 start-0 m-2">{{ $template->category }}</span>
                             @if($template->is_digital)
-                                <span class="badge bg-light text-dark">Digital Mode</span>
+                                <span class="badge bg-primary position-absolute top-0 end-0 m-2">Digital Mode</span>
                             @else
-                                <span class="badge bg-light text-dark">{{ count($template->default_blocks ?? []) }} Sections</span>
+                                <span class="badge bg-light text-dark position-absolute top-0 end-0 m-2">{{ count($template->default_blocks ?? []) }} Sections</span>
                             @endif
                         </div>
+                        <div class="px-3 pt-3">
+                            <h2 class="h6 fw-bold mb-1">{{ $template->name }}</h2>
+                            <div class="small text-secondary">{{ count($template->default_bundles ?? []) }} Bundle Offers</div>
+                        </div>
+                    @else
+                        <div class="p-4 text-white d-flex flex-column justify-content-between"
+                             style="background: linear-gradient(135deg, {{ $primary }}, {{ $accent }}); min-height: 140px;">
+                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                <span class="badge bg-dark bg-opacity-50">{{ $template->category }}</span>
+                                @if($template->is_digital)
+                                    <span class="badge bg-light text-dark">Digital Mode</span>
+                                @else
+                                    <span class="badge bg-light text-dark">{{ count($template->default_blocks ?? []) }} Sections</span>
+                                @endif
+                            </div>
 
-                        <div class="mt-3">
-                            <h2 class="h5 fw-bold mb-1 text-white">{{ $template->name }}</h2>
-                            <div class="d-flex align-items-center gap-2 small text-white-50">
-                                <span>{{ count($template->default_bundles ?? []) }} Bundle Offers</span>
+                            <div class="mt-3">
+                                <h2 class="h5 fw-bold mb-1 text-white">{{ $template->name }}</h2>
+                                <div class="d-flex align-items-center gap-2 small text-white-50">
+                                    <span>{{ count($template->default_bundles ?? []) }} Bundle Offers</span>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    @endif
 
                     <div class="card-body d-flex flex-column justify-content-between gap-3">
                         <div class="d-flex align-items-center justify-content-between small text-secondary">
