@@ -17,19 +17,15 @@ class IdentifyTenant
     public function handle(Request $request, Closure $next): Response
     {
         $host = strtolower($request->getHost());
-        $centralDomain = strtolower((string) config('app.central_domain', 'funnel-saas.localhost'));
+        $centralDomains = static::centralDomains();
 
-        $this->configureSessionDomain($host, $centralDomain);
+        $this->configureSessionDomain($host, $centralDomains);
 
-        if ($this->isCentralDomain($host, $centralDomain)) {
+        if ($this->isCentralDomain($host, $centralDomains)) {
             return $next($request);
         }
 
-        $tenant = Cache::remember(
-            "tenant_host_{$host}",
-            now()->addHour(),
-            fn (): ?Tenant => $this->resolveTenantByHost($host, $centralDomain)
-        );
+        $tenant = $this->resolveAndCacheTenant($host, $centralDomains);
 
         if (! $tenant instanceof Tenant) {
             abort(404, 'Store not found.');
@@ -42,54 +38,129 @@ class IdentifyTenant
     }
 
     /**
-     * Share the session cookie across the central domain and its subdomains,
-     * while keeping custom domains isolated to their own host.
+     * Resolve the tenant from Redis cache (stored as raw attributes array for
+     * Laravel 13 serializable_classes=false safety) or fall back to database.
+     * Never caches null or inactive tenant lookups.
+     *
+     * @param  array<int, string>  $centralDomains
      */
-    protected function configureSessionDomain(string $host, string $centralDomain): void
+    protected function resolveAndCacheTenant(string $host, array $centralDomains): ?Tenant
     {
-        if (
-            str_contains($centralDomain, '.')
-            && ($host === $centralDomain || Str::endsWith($host, ".{$centralDomain}"))
-        ) {
-            config(['session.domain' => ".{$centralDomain}"]);
+        $cacheKey = "tenant_host_{$host}";
+        $cached = Cache::get($cacheKey);
 
-            return;
+        if (is_array($cached) && ! empty($cached['id'])) {
+            $tenant = (new Tenant())->newFromBuilder($cached);
+
+            if ($tenant->is_active) {
+                return $tenant;
+            }
+        }
+
+        if ($cached !== null) {
+            Cache::forget($cacheKey);
+        }
+
+        $tenant = $this->resolveTenantByHost($host, $centralDomains);
+
+        if ($tenant instanceof Tenant && $tenant->is_active) {
+            Cache::put($cacheKey, $tenant->getAttributes(), now()->addHour());
+        }
+
+        return $tenant;
+    }
+
+    /**
+     * Get all recognized central SaaS domains.
+     *
+     * @return array<int, string>
+     */
+    public static function centralDomains(): array
+    {
+        return array_values(array_unique(array_filter([
+            strtolower((string) config('app.central_domain', 'funnel-saas.test')),
+            'funnel-saas.test',
+            'funnel-saas.localhost',
+        ])));
+    }
+
+    /**
+     * Determine the active central domain for the given request host.
+     */
+    public static function matchCentralDomainForHost(string $host): ?string
+    {
+        $host = strtolower($host);
+
+        foreach (static::centralDomains() as $domain) {
+            if ($host === $domain || $host === "www.{$domain}" || Str::endsWith($host, ".{$domain}")) {
+                return $domain;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Share the session cookie across the active central domain and its subdomains,
+     * while keeping custom domains isolated to their own host.
+     *
+     * @param  array<int, string>  $centralDomains
+     */
+    protected function configureSessionDomain(string $host, array $centralDomains): void
+    {
+        foreach ($centralDomains as $centralDomain) {
+            if (
+                str_contains($centralDomain, '.')
+                && ($host === $centralDomain || Str::endsWith($host, ".{$centralDomain}"))
+            ) {
+                config(['session.domain' => ".{$centralDomain}"]);
+
+                return;
+            }
         }
 
         config(['session.domain' => null]);
     }
 
     /**
-     * Determine whether the request targets the central SaaS domain.
+     * Determine whether the request targets a central SaaS domain.
+     *
+     * @param  array<int, string>  $centralDomains
      */
-    protected function isCentralDomain(string $host, string $centralDomain): bool
+    protected function isCentralDomain(string $host, array $centralDomains): bool
     {
-        if ($host === $centralDomain || $host === "www.{$centralDomain}") {
-            return true;
+        foreach ($centralDomains as $centralDomain) {
+            if ($host === $centralDomain || $host === "www.{$centralDomain}") {
+                return true;
+            }
         }
 
         if ($host === '127.0.0.1') {
             return true;
         }
 
-        return $host === 'localhost' && $centralDomain !== 'localhost';
+        return $host === 'localhost' && ! in_array('localhost', $centralDomains, true);
     }
 
     /**
      * Look up a tenant by central subdomain or custom domain.
+     *
+     * @param  array<int, string>  $centralDomains
      */
-    protected function resolveTenantByHost(string $host, string $centralDomain): ?Tenant
+    protected function resolveTenantByHost(string $host, array $centralDomains): ?Tenant
     {
-        $subdomainSuffix = ".{$centralDomain}";
+        foreach ($centralDomains as $centralDomain) {
+            $subdomainSuffix = ".{$centralDomain}";
 
-        if (Str::endsWith($host, $subdomainSuffix)) {
-            $subdomain = Str::beforeLast($host, $subdomainSuffix);
+            if (Str::endsWith($host, $subdomainSuffix)) {
+                $subdomain = Str::beforeLast($host, $subdomainSuffix);
 
-            if ($subdomain === '' || $subdomain === 'www' || str_contains($subdomain, '.')) {
-                return null;
+                if ($subdomain === '' || $subdomain === 'www' || str_contains($subdomain, '.')) {
+                    return null;
+                }
+
+                return Tenant::query()->where('subdomain', $subdomain)->first();
             }
-
-            return Tenant::query()->where('subdomain', $subdomain)->first();
         }
 
         $bareHost = Str::startsWith($host, 'www.') ? Str::after($host, 'www.') : $host;
@@ -105,10 +176,12 @@ class IdentifyTenant
      */
     public static function forgetHostCache(Tenant $tenant): void
     {
-        $centralDomain = strtolower((string) config('app.central_domain', 'funnel-saas.localhost'));
-
         if ($tenant->subdomain) {
-            Cache::forget('tenant_host_' . strtolower($tenant->subdomain) . '.' . $centralDomain);
+            $subdomain = strtolower($tenant->subdomain);
+
+            foreach (static::centralDomains() as $centralDomain) {
+                Cache::forget("tenant_host_{$subdomain}.{$centralDomain}");
+            }
         }
 
         if ($tenant->custom_domain) {

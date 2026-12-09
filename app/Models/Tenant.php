@@ -49,12 +49,14 @@ class Tenant extends Model
         $clearOriginalHosts = static function (Tenant $tenant): void {
             IdentifyTenant::forgetHostCache($tenant);
 
-            $centralDomain = strtolower((string) config('app.central_domain', 'funnel-saas.localhost'));
             $originalSubdomain = $tenant->getOriginal('subdomain');
             $originalCustomDomain = $tenant->getOriginal('custom_domain');
 
             if (is_string($originalSubdomain) && $originalSubdomain !== '') {
-                Cache::forget('tenant_host_' . strtolower($originalSubdomain) . '.' . $centralDomain);
+                $originalSubdomain = strtolower($originalSubdomain);
+                foreach (IdentifyTenant::centralDomains() as $centralDomain) {
+                    Cache::forget("tenant_host_{$originalSubdomain}.{$centralDomain}");
+                }
             }
 
             if (is_string($originalCustomDomain) && $originalCustomDomain !== '') {

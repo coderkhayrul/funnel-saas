@@ -60,17 +60,32 @@ class Phase1MultiTenancyAndWalletTest extends TestCase
             'is_active' => true,
         ]);
 
-        // Central domain returns 200 without binding current_tenant
-        $this->get('http://funnel-saas.localhost/')
-            ->assertOk();
-        $this->assertFalse(app()->bound('current_tenant'));
+        // Central domains (including www. prefixes) return 200 without binding current_tenant
+        foreach ([
+            'http://funnel-saas.localhost/',
+            'http://www.funnel-saas.localhost/',
+            'http://funnel-saas.test/',
+            'http://www.funnel-saas.test/',
+        ] as $centralUrl) {
+            $this->get($centralUrl)->assertOk();
+            $this->assertFalse(app()->bound('current_tenant'));
+        }
 
-        // Subdomain resolves tenant and caches it under tenant_host_{host}
+        // Subdomain on .localhost resolves tenant and caches attributes array under tenant_host_{host}
         $this->get('http://demo1.funnel-saas.localhost/')
             ->assertOk();
         $this->assertTrue(app()->bound('current_tenant'));
         $this->assertSame($tenant->id, app('current_tenant')->id);
-        $this->assertInstanceOf(Tenant::class, Cache::get('tenant_host_demo1.funnel-saas.localhost'));
+        $this->assertIsArray(Cache::get('tenant_host_demo1.funnel-saas.localhost'));
+
+        app()->forgetInstance('current_tenant');
+
+        // Subdomain on .test also resolves tenant and caches attributes array under tenant_host_{host}
+        $this->get('http://demo1.funnel-saas.test/')
+            ->assertOk();
+        $this->assertTrue(app()->bound('current_tenant'));
+        $this->assertSame($tenant->id, app('current_tenant')->id);
+        $this->assertIsArray(Cache::get('tenant_host_demo1.funnel-saas.test'));
 
         app()->forgetInstance('current_tenant');
 
@@ -82,9 +97,10 @@ class Phase1MultiTenancyAndWalletTest extends TestCase
 
         app()->forgetInstance('current_tenant');
 
-        // Unknown subdomain returns 404
+        // Unknown subdomain returns 404 and does NOT cache null
         $this->get('http://unknown-store.funnel-saas.localhost/')
             ->assertNotFound();
+        $this->assertNull(Cache::get('tenant_host_unknown-store.funnel-saas.localhost'));
     }
 
     public function test_belongs_to_tenant_scopes_queries_and_auto_assigns_tenant_id(): void

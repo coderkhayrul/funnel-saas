@@ -2,6 +2,7 @@
 
 namespace App\Domains\Tenant\Services;
 
+use App\Domains\Tenant\Middleware\IdentifyTenant;
 use App\Domains\Wallet\Services\WalletService;
 use App\Models\FunnelPage;
 use App\Models\Product;
@@ -132,7 +133,8 @@ class StoreOnboardingService
      */
     public function dashboardUrl(Tenant $tenant, ?Request $request = null): string
     {
-        $centralDomain = strtolower((string) config('app.central_domain', 'funnel-saas.localhost'));
+        $centralDomain = ($request ? IdentifyTenant::matchCentralDomainForHost($request->getHost()) : null)
+            ?? strtolower((string) config('app.central_domain', 'funnel-saas.localhost'));
         $scheme = $request ? $request->getScheme() : (parse_url((string) config('app.url'), PHP_URL_SCHEME) ?: 'http');
         $port = $request?->getPort();
         $portSuffix = ($port && ! in_array($port, [80, 443], true)) ? ":{$port}" : '';

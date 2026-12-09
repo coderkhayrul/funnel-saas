@@ -139,12 +139,37 @@ class Phase2OnboardingAndBillingTest extends TestCase
             ->get('http://owner-store.funnel-saas.localhost/dashboard')
             ->assertForbidden();
 
-        // Valid owner on subdomain gets 200
+        // Valid owner on subdomain gets 200 consistently on repeated reloads
         $this->actingAs($ownerResult['user'])
             ->get('http://owner-store.funnel-saas.localhost/dashboard')
             ->assertOk()
             ->assertSee('Owner Store')
             ->assertSee('50.00');
+    }
+
+    public function test_khayrul_subdomain_dashboard_returns_200_consistently_on_repeated_reloads(): void
+    {
+        config(['app.central_domain' => 'funnel-saas.test']);
+
+        $registerResponse = $this->post('http://funnel-saas.test/register', [
+            'name' => 'Khayrul',
+            'email' => 'khayrul@example.com',
+            'phone' => '01755667788',
+            'store_name' => 'khayrul',
+            'password' => 'secret1234',
+            'password_confirmation' => 'secret1234',
+        ]);
+
+        $registerResponse->assertRedirect('http://khayrul.funnel-saas.test/dashboard');
+
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            app()->forgetInstance('current_tenant');
+
+            $this->get('http://khayrul.funnel-saas.test/dashboard')
+                ->assertOk()
+                ->assertSee('khayrul')
+                ->assertSee('50.00');
+        }
     }
 
     public function test_manual_topup_creates_pending_request_and_uddoktapay_sandbox_credits_idempotently(): void

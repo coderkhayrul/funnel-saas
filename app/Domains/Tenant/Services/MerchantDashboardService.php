@@ -2,6 +2,7 @@
 
 namespace App\Domains\Tenant\Services;
 
+use App\Domains\Tenant\Middleware\IdentifyTenant;
 use App\Models\FunnelPage;
 use App\Models\Order;
 use App\Models\Tenant;
@@ -17,7 +18,8 @@ class MerchantDashboardService
      */
     public function getOverviewMetrics(Tenant $tenant, Request $request): array
     {
-        $centralDomain = strtolower((string) config('app.central_domain', 'funnel-saas.localhost'));
+        $centralDomain = IdentifyTenant::matchCentralDomainForHost($request->getHost())
+            ?? strtolower((string) config('app.central_domain', 'funnel-saas.localhost'));
         $scheme = $request->getScheme();
         $port = $request->getPort();
         $portSuffix = ($port && ! in_array($port, [80, 443], true)) ? ":{$port}" : '';

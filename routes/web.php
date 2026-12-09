@@ -29,3 +29,5 @@ Route::middleware(['tenant.owner'])
 
 Route::post('/webhooks/uddoktapay/{topupRequest}', [WalletController::class, 'uddoktapayWebhook'])
     ->name('dashboard.wallet.uddoktapay.webhook');
+
+// Storefront catch-all funnel routes (Route::get('/{slug}', ...)) MUST remain below all /dashboard and /admin routes.

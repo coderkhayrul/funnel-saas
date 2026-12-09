@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Domains\Tenant\Middleware\IdentifyTenant;
 use App\Domains\Tenant\Services\StoreOnboardingService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
@@ -68,7 +69,8 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        $centralDomain = strtolower((string) config('app.central_domain', 'funnel-saas.localhost'));
+        $centralDomain = IdentifyTenant::matchCentralDomainForHost($request->getHost())
+            ?? strtolower((string) config('app.central_domain', 'funnel-saas.localhost'));
         $scheme = $request->getScheme();
         $port = $request->getPort();
         $portSuffix = ($port && ! in_array($port, [80, 443], true)) ? ":{$port}" : '';

@@ -14,7 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prependToGroup('web', IdentifyTenant::class);
+        $middleware->web(prepend: [
+            IdentifyTenant::class,
+        ]);
 
         $middleware->validateCsrfTokens(except: [
             'webhooks/*',

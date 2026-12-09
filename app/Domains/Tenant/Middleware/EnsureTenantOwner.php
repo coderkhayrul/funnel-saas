@@ -25,10 +25,18 @@ class EnsureTenantOwner
             abort(404);
         }
 
-        $centralDomain = strtolower((string) config('app.central_domain', 'funnel-saas.localhost'));
-        $expectedSubdomainHost = strtolower($tenant->subdomain) . '.' . $centralDomain;
+        $host = strtolower($request->getHost());
+        $subdomain = strtolower($tenant->subdomain);
+        $matchedCentralDomain = null;
 
-        if (strtolower($request->getHost()) !== $expectedSubdomainHost) {
+        foreach (IdentifyTenant::centralDomains() as $centralDomain) {
+            if ($host === "{$subdomain}.{$centralDomain}") {
+                $matchedCentralDomain = $centralDomain;
+                break;
+            }
+        }
+
+        if ($matchedCentralDomain === null) {
             abort(404);
         }
 
@@ -37,7 +45,7 @@ class EnsureTenantOwner
             $port = $request->getPort();
             $portSuffix = ($port && ! in_array($port, [80, 443], true)) ? ":{$port}" : '';
 
-            return redirect()->guest("{$scheme}://{$centralDomain}{$portSuffix}/login");
+            return redirect()->guest("{$scheme}://{$matchedCentralDomain}{$portSuffix}/login");
         }
 
         if ((int) $tenant->user_id !== (int) $request->user()->id) {
