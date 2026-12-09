@@ -18,17 +18,23 @@
 <body class="bg-light text-dark">
     @php
         $merchantTenant = app()->bound('current_tenant') ? app('current_tenant') : (auth()->user()?->tenant ?? null);
+        $pendingOrdersCount = $merchantTenant
+            ? \App\Models\Order::query()->where('tenant_id', $merchantTenant->id)->where('order_status', \App\Models\Order::STATUS_PENDING)->count()
+            : 0;
+        $abandonedLeadsCount = $merchantTenant
+            ? \App\Models\IncompleteLead::query()->where('tenant_id', $merchantTenant->id)->whereIn('status', [\App\Models\IncompleteLead::STATUS_ABANDONED, \App\Models\IncompleteLead::STATUS_INCOMPLETE])->count()
+            : 0;
         $navItems = [
-            ['label' => 'Overview', 'icon' => 'bi-grid-1x2-fill', 'route' => 'dashboard.index', 'active' => 'dashboard.index'],
-            ['label' => 'Products', 'icon' => 'bi-box-seam-fill', 'route' => 'dashboard.products.index', 'active' => 'dashboard.products.*'],
-            ['label' => 'Templates', 'icon' => 'bi-palette2', 'route' => 'dashboard.templates.index', 'active' => 'dashboard.templates.*'],
-            ['label' => 'Funnel Pages', 'icon' => 'bi-layout-text-window-reverse', 'route' => 'dashboard.funnels.index', 'active' => 'dashboard.funnels.*'],
-            ['label' => 'Orders', 'icon' => 'bi-bag-check-fill', 'route' => 'dashboard.orders.index', 'active' => 'dashboard.orders.*'],
-            ['label' => 'Incomplete Leads', 'icon' => 'bi-telephone-inbound-fill', 'route' => 'dashboard.leads.index', 'active' => 'dashboard.leads.*'],
-            ['label' => 'Profit & Ads', 'icon' => 'bi-graph-up-arrow', 'route' => 'dashboard.analytics.index', 'active' => 'dashboard.analytics.*'],
-            ['label' => 'Wallet & Billing', 'icon' => 'bi-wallet2', 'route' => 'dashboard.wallet.index', 'active' => 'dashboard.wallet.*'],
-            ['label' => 'Integrations', 'icon' => 'bi-plug-fill', 'route' => 'dashboard.integrations.index', 'active' => 'dashboard.integrations.*'],
-            ['label' => 'Store Settings', 'icon' => 'bi-gear-fill', 'route' => 'dashboard.settings.index', 'active' => 'dashboard.settings.*'],
+            ['label' => 'Overview', 'icon' => 'bi-grid-1x2-fill', 'route' => 'dashboard.index', 'active' => 'dashboard.index', 'badge' => 0],
+            ['label' => 'Products', 'icon' => 'bi-box-seam-fill', 'route' => 'dashboard.products.index', 'active' => 'dashboard.products.*', 'badge' => 0],
+            ['label' => 'Templates', 'icon' => 'bi-palette2', 'route' => 'dashboard.templates.index', 'active' => 'dashboard.templates.*', 'badge' => 0],
+            ['label' => 'Funnel Pages', 'icon' => 'bi-layout-text-window-reverse', 'route' => 'dashboard.funnels.index', 'active' => 'dashboard.funnels.*', 'badge' => 0],
+            ['label' => 'Orders', 'icon' => 'bi-bag-check-fill', 'route' => 'dashboard.orders.index', 'active' => 'dashboard.orders.*', 'badge' => $pendingOrdersCount],
+            ['label' => 'Incomplete Leads', 'icon' => 'bi-telephone-inbound-fill', 'route' => 'dashboard.leads.index', 'active' => 'dashboard.leads.*', 'badge' => $abandonedLeadsCount],
+            ['label' => 'Profit & Ads', 'icon' => 'bi-graph-up-arrow', 'route' => 'dashboard.analytics.index', 'active' => 'dashboard.analytics.*', 'badge' => 0],
+            ['label' => 'Wallet & Billing', 'icon' => 'bi-wallet2', 'route' => 'dashboard.wallet.index', 'active' => 'dashboard.wallet.*', 'badge' => 0],
+            ['label' => 'Integrations', 'icon' => 'bi-plug-fill', 'route' => 'dashboard.integrations.index', 'active' => 'dashboard.integrations.*', 'badge' => 0],
+            ['label' => 'Store Settings', 'icon' => 'bi-gear-fill', 'route' => 'dashboard.settings.index', 'active' => 'dashboard.settings.*', 'badge' => 0],
         ];
     @endphp
 
@@ -78,7 +84,10 @@
                            :class="sidebarCollapsed ? 'justify-content-center px-2' : 'px-3'"
                            title="{{ $item['label'] }}">
                             <i class="bi {{ $item['icon'] }} fs-6"></i>
-                            <span class="text-truncate" x-show="!sidebarCollapsed">{{ $item['label'] }}</span>
+                            <span class="text-truncate flex-grow-1" x-show="!sidebarCollapsed">{{ $item['label'] }}</span>
+                            @if(($item['badge'] ?? 0) > 0)
+                                <span class="badge rounded-pill bg-warning text-dark" x-show="!sidebarCollapsed">{{ $item['badge'] }}</span>
+                            @endif
                         </a>
                     @endforeach
                 </nav>
@@ -111,7 +120,10 @@
                             @endphp
                             <a href="{{ $href }}" class="nav-link sidebar-nav-link d-flex align-items-center gap-2 text-white-50 {{ $isActive ? 'active text-white' : '' }}">
                                 <i class="bi {{ $item['icon'] }}"></i>
-                                <span>{{ $item['label'] }}</span>
+                                <span class="flex-grow-1">{{ $item['label'] }}</span>
+                                @if(($item['badge'] ?? 0) > 0)
+                                    <span class="badge rounded-pill bg-warning text-dark">{{ $item['badge'] }}</span>
+                                @endif
                             </a>
                         @endforeach
                     </nav>

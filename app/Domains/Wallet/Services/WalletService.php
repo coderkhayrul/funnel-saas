@@ -109,6 +109,17 @@ class WalletService
      */
     public function deductOrderFee(Tenant $tenant, Order $order): ?WalletTransaction
     {
+        return $this->chargeOrderFee(
+            $tenant,
+            sprintf('Order fee for invoice %s', $order->invoice_no)
+        );
+    }
+
+    /**
+     * Charge the tenant's configured per-order platform fee atomically.
+     */
+    public function chargeOrderFee(Tenant $tenant, ?string $description = null): ?WalletTransaction
+    {
         $fee = round((float) $tenant->per_order_fee, 2);
 
         if ($fee <= 0) {
@@ -118,7 +129,7 @@ class WalletService
         return $this->debit(
             $tenant,
             $fee,
-            sprintf('Order fee for invoice %s', $order->invoice_no),
+            $description ?? 'Per-order platform fee',
             WalletTransaction::TYPE_ORDER_FEE
         );
     }

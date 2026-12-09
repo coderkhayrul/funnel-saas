@@ -12,6 +12,8 @@ class IncompleteLead extends Model
     use BelongsToTenant;
     use HasFactory;
 
+    public const STATUS_ABANDONED = 'abandoned';
+    public const STATUS_CALLED = 'called';
     public const STATUS_INCOMPLETE = 'incomplete';
     public const STATUS_CONTACTED = 'contacted';
     public const STATUS_CONVERTED = 'converted';

@@ -2,31 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\FunnelPage;
-use App\Models\Tenant;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Response;
 
 class HomeController extends Controller
 {
+    public function __construct(
+        protected StorefrontController $storefrontController
+    ) {}
+
     /**
      * Render either the central SaaS homepage or the active tenant's storefront entry.
      */
-    public function index(): View
+    public function index(): Response|View
     {
         if (app()->bound('current_tenant')) {
-            /** @var Tenant $tenant */
-            $tenant = app('current_tenant');
-
-            $funnels = FunnelPage::query()
-                ->with('product')
-                ->where('is_published', true)
-                ->latest()
-                ->get();
-
-            return view('storefront.home', [
-                'tenant' => $tenant,
-                'funnels' => $funnels,
-            ]);
+            return $this->storefrontController->home();
         }
 
         return view('welcome', [

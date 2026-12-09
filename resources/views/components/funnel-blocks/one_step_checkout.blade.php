@@ -65,19 +65,22 @@
                  }
                  this.leadSentFor = phone;
                  const token = window.getXsrfToken ? window.getXsrfToken() : '';
-                 fetch('/api/leads/capture', {
+                 const metaToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                 fetch('/capture-lead', {
                      method: 'POST',
                      headers: {
                          'Content-Type': 'application/json',
                          'Accept': 'application/json',
-                         'X-XSRF-TOKEN': token
+                         'X-XSRF-TOKEN': token,
+                         ...(metaToken && metaToken !== '__CSRF_TOKEN__' ? { 'X-CSRF-TOKEN': metaToken } : {})
                      },
                      body: JSON.stringify({
                          funnel_page_id: @js($funnel?->id),
-                         customer_name: this.customerName,
-                         customer_phone: phone,
-                         customer_address: this.customerAddress,
-                         cart_snapshot: {
+                         name: this.customerName,
+                         phone: phone,
+                         address: this.customerAddress,
+                         cart: {
+                             bundle_index: this.selectedIndex,
                              bundle: this.activeBundle,
                              delivery_zone: this.deliveryZone,
                              size: this.selectedSize,
@@ -104,9 +107,9 @@
                 <div class="card border-0 shadow-lg overflow-hidden">
                     <div class="card-body p-4 p-lg-5">
                         <form method="POST"
-                              action="{{ $preview ? '#' : url('/checkout') }}"
-                              @submit="if (preview) { $event.preventDefault(); orderMessage = 'প্রিভিউ মোড: লাইভ স্টোরফ্রন্টে এখান থেকে অর্ডার সাবমিট হবে।'; }">
-                            @csrf
+                              action="{{ $preview ? '#' : (Route::has('storefront.checkout') ? route('storefront.checkout') : url('/checkout')) }}"
+                              @submit="if (preview) { $event.preventDefault(); orderMessage = 'প্রিভিউ মোড: লাইভ স্টোরফ্রন্টে এখান থেকে অর্ডার সাবমিট হবে।'; } else { window.syncCsrfTokenInputs && window.syncCsrfTokenInputs(); }">
+                            <input type="hidden" name="_token" value="{{ $preview ? '' : '__CSRF_TOKEN__' }}" data-csrf-sync>
                             <input type="hidden" name="funnel_page_id" value="{{ $funnel?->id }}">
                             <input type="hidden" name="product_id" value="{{ $product?->id }}">
                             <input type="hidden" name="bundle_index" :value="selectedIndex">
@@ -168,7 +171,7 @@
                                             <input type="tel"
                                                    name="customer_phone"
                                                    x-model="customerPhone"
-                                                   @input.debounce.500ms="maybeCaptureLead()"
+                                                   @input.debounce.800ms="maybeCaptureLead()"
                                                    class="form-control form-control-lg"
                                                    placeholder="017XXXXXXXX"
                                                    required>

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Domains\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Order extends Model
 {
@@ -25,11 +26,13 @@ class Order extends Model
 
     protected $fillable = [
         'tenant_id',
+        'funnel_page_id',
         'invoice_no',
         'customer_name',
         'customer_phone',
         'customer_address',
         'delivery_zone',
+        'items',
         'subtotal',
         'delivery_charge',
         'total_amount',
@@ -49,10 +52,31 @@ class Order extends Model
     protected function casts(): array
     {
         return [
+            'items' => 'array',
             'subtotal' => 'decimal:2',
             'delivery_charge' => 'decimal:2',
             'total_amount' => 'decimal:2',
             'fraud_risk_score' => 'decimal:2',
         ];
+    }
+
+    public function funnelPage(): BelongsTo
+    {
+        return $this->belongsTo(FunnelPage::class);
+    }
+
+    public function fraudRiskLevel(): string
+    {
+        $score = (float) ($this->fraud_risk_score ?? 0);
+
+        if ($score >= 60) {
+            return 'high';
+        }
+
+        if ($score >= 25) {
+            return 'medium';
+        }
+
+        return 'low';
     }
 }

@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ ($cachedPage ?? false) ? '__CSRF_TOKEN__' : csrf_token() }}">
 
     <title>@yield('title', $currentTenant->store_name ?? config('app.name', 'Storefront'))</title>
     @stack('meta')
@@ -38,6 +39,34 @@
             const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
             return match ? decodeURIComponent(match[1]) : '';
         };
+
+        window.syncCsrfTokenInputs = function (tokenValue) {
+            const meta = document.querySelector('meta[name="csrf-token"]');
+            const token = tokenValue || (meta ? meta.getAttribute('content') : '');
+            if (!token || token === '__CSRF_TOKEN__') {
+                return;
+            }
+            if (meta && tokenValue) {
+                meta.setAttribute('content', token);
+            }
+            document.querySelectorAll('input[name="_token"][data-csrf-sync]').forEach((input) => {
+                input.value = token;
+            });
+        };
+
+        document.addEventListener('DOMContentLoaded', () => window.syncCsrfTokenInputs());
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                fetch('/csrf-token', { headers: { 'Accept': 'application/json' } })
+                    .then((res) => res.ok ? res.json() : null)
+                    .then((data) => {
+                        if (data && data.token) {
+                            window.syncCsrfTokenInputs(data.token);
+                        }
+                    })
+                    .catch(() => {});
+            }
+        });
     </script>
     @stack('scripts')
 </body>

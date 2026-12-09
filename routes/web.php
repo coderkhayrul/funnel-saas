@@ -3,10 +3,13 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\FunnelController;
+use App\Http\Controllers\Dashboard\IncompleteLeadController;
+use App\Http\Controllers\Dashboard\OrderController;
 use App\Http\Controllers\Dashboard\ProductController;
 use App\Http\Controllers\Dashboard\TemplateController;
 use App\Http\Controllers\Dashboard\WalletController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\StorefrontController;
 use App\Livewire\Dashboard\FunnelBuilder;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +42,17 @@ Route::middleware(['tenant.owner'])
         Route::delete('/funnels/{funnelPage}', [FunnelController::class, 'destroy'])->name('funnels.destroy');
         Route::get('/funnels/{funnelPage}/builder', FunnelBuilder::class)->name('funnels.builder');
 
+        // Orders & Bulk Invoice Printing
+        Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/print-invoices', [OrderController::class, 'printInvoices'])->name('orders.print-invoices');
+        Route::post('/orders/bulk-status', [OrderController::class, 'bulkStatus'])->name('orders.bulk-status');
+        Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.update-status');
+
+        // Incomplete Leads Recovery
+        Route::get('/leads', [IncompleteLeadController::class, 'index'])->name('leads.index');
+        Route::post('/leads/{lead}/called', [IncompleteLeadController::class, 'markCalled'])->name('leads.called');
+        Route::post('/leads/{lead}/convert', [IncompleteLeadController::class, 'convertToOrder'])->name('leads.convert');
+
         // Prepaid Wallet & Billing
         Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
         Route::post('/wallet/manual', [WalletController::class, 'submitManual'])->name('wallet.manual');
@@ -50,4 +64,11 @@ Route::middleware(['tenant.owner'])
 Route::post('/webhooks/uddoktapay/{topupRequest}', [WalletController::class, 'uddoktapayWebhook'])
     ->name('dashboard.wallet.uddoktapay.webhook');
 
-// Storefront catch-all funnel routes (Route::get('/{slug}', ...)) MUST remain below all /dashboard and /admin routes.
+// Public Storefront Endpoints (Tenant Subdomains & Custom Domains)
+Route::get('/csrf-token', [StorefrontController::class, 'csrfToken'])->name('storefront.csrf-token');
+Route::post('/capture-lead', [StorefrontController::class, 'captureLead'])->name('storefront.capture-lead');
+Route::post('/checkout', [StorefrontController::class, 'checkout'])->name('storefront.checkout');
+Route::get('/{slug}/thank-you/{invoiceNo}', [StorefrontController::class, 'thankYou'])->name('storefront.thank-you');
+
+// Storefront catch-all funnel route MUST remain at the very bottom.
+Route::get('/{slug}', [StorefrontController::class, 'show'])->name('storefront.show');
