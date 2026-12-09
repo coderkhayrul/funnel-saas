@@ -166,8 +166,14 @@ class IdentifyTenant
         $bareHost = Str::startsWith($host, 'www.') ? Str::after($host, 'www.') : $host;
 
         return Tenant::query()
-            ->where('custom_domain', $host)
-            ->orWhere('custom_domain', $bareHost)
+            ->where(function ($query) use ($host, $bareHost): void {
+                $query->where('custom_domain', $host)
+                    ->orWhere('custom_domain', $bareHost);
+            })
+            ->where(function ($query): void {
+                $query->whereNull('custom_domain_status')
+                    ->orWhere('custom_domain_status', 'active');
+            })
             ->first();
     }
 

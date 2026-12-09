@@ -13,6 +13,18 @@ use InvalidArgumentException;
 class WalletService
 {
     /**
+     * Alias helper for crediting a tenant's prepaid wallet balance.
+     */
+    public function creditBalance(
+        Tenant $tenant,
+        float|string $amount,
+        string $description,
+        string $type = WalletTransaction::TYPE_CREDIT
+    ): WalletTransaction {
+        return $this->credit($tenant, $amount, $description, $type);
+    }
+
+    /**
      * Atomically credit a tenant's prepaid wallet balance.
      */
     public function credit(

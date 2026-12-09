@@ -1,0 +1,28 @@
+{
+    on_demand_tls {
+        # Optional ask endpoint to verify custom domains before issuing SSL certificates:
+        # ask https://yourdomain.com/api/internal/verify-caddy-domain
+        interval 5m
+        burst 10
+    }
+    email admin@yourdomain.com
+}
+
+# Central SaaS Domain & Wildcard Merchant Subdomains
+yourdomain.com, *.yourdomain.com {
+    reverse_proxy 127.0.0.1:8080
+    encode gzip zstd
+}
+
+# Automatic On-Demand SSL for Merchant Custom Domains
+https:// {
+    tls {
+        on_demand
+    }
+    reverse_proxy 127.0.0.1:8080 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+    encode gzip zstd
+}

@@ -37,6 +37,7 @@
             ['label' => 'Staff & RBAC', 'icon' => 'bi-people-fill', 'route' => 'dashboard.staff.index', 'active' => 'dashboard.staff.*', 'badge' => 0, 'perm' => 'owner_only'],
             ['label' => 'Wallet & Billing', 'icon' => 'bi-wallet2', 'route' => 'dashboard.wallet.index', 'active' => 'dashboard.wallet.*', 'badge' => 0, 'perm' => 'owner_only'],
             ['label' => 'Integrations', 'icon' => 'bi-plug-fill', 'route' => 'dashboard.integrations.index', 'active' => 'dashboard.integrations.*', 'badge' => 0, 'perm' => 'manage_settings'],
+            ['label' => 'Custom Domain', 'icon' => 'bi-globe2', 'route' => 'dashboard.domain.index', 'active' => 'dashboard.domain.*', 'badge' => 0, 'perm' => 'manage_settings'],
         ];
         $navItems = array_values(array_filter($allNavItems, function (array $item) use ($merchantTenant, $currentUser, $isTenantOwner): bool {
             if ($item['perm'] === null || ! $merchantTenant || ! $currentUser) {
@@ -59,7 +60,7 @@
                         <span>Super Admin Impersonation Active — Viewing as {{ $merchantTenant?->store_name ?? auth()->user()?->name }}</span>
                     </div>
                     @if(Route::has('admin.impersonate.leave'))
-                        <form method="POST" action="{{ route('admin.impersonate.leave') }}" class="d-inline">
+                        <form method="POST" action="{{ url('/impersonate/leave') }}" class="d-inline">
                             @csrf
                             <button type="submit" class="btn btn-sm btn-dark d-flex align-items-center gap-1">
                                 <i class="bi bi-box-arrow-left"></i>

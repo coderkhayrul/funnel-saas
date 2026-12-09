@@ -36,6 +36,11 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         $user = Auth::user();
+
+        if ($user?->is_super_admin) {
+            return redirect()->route('admin.dashboard');
+        }
+
         $tenant = $user?->tenant()->first();
 
         if (! $tenant && $user) {

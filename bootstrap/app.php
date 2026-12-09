@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Admin\Middleware\EnsureSuperAdmin;
 use App\Domains\Tenant\Middleware\CheckTenantPermission;
 use App\Domains\Tenant\Middleware\EnsureTenantOwner;
 use App\Domains\Tenant\Middleware\IdentifyTenant;
@@ -27,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant' => IdentifyTenant::class,
             'tenant.owner' => EnsureTenantOwner::class,
             'tenant.permission' => CheckTenantPermission::class,
+            'super_admin' => EnsureSuperAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

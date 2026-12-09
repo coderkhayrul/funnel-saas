@@ -18,6 +18,8 @@ class Tenant extends Model
         'store_name',
         'subdomain',
         'custom_domain',
+        'custom_domain_status',
+        'custom_domain_verified_at',
         'wallet_balance',
         'per_order_fee',
         'tracking_config',
@@ -36,6 +38,7 @@ class Tenant extends Model
         return [
             'wallet_balance' => 'decimal:2',
             'per_order_fee' => 'decimal:2',
+            'custom_domain_verified_at' => 'datetime',
             'tracking_config' => 'encrypted:array',
             'courier_config' => 'encrypted:array',
             'sms_config' => 'encrypted:array',
