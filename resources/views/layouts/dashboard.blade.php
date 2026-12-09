@@ -18,24 +18,36 @@
 <body class="bg-light text-dark">
     @php
         $merchantTenant = app()->bound('current_tenant') ? app('current_tenant') : (auth()->user()?->tenant ?? null);
+        $currentUser = auth()->user();
+        $isTenantOwner = $merchantTenant && $currentUser && (int) $merchantTenant->user_id === (int) $currentUser->id;
         $pendingOrdersCount = $merchantTenant
             ? \App\Models\Order::query()->where('tenant_id', $merchantTenant->id)->where('order_status', \App\Models\Order::STATUS_PENDING)->count()
             : 0;
         $abandonedLeadsCount = $merchantTenant
             ? \App\Models\IncompleteLead::query()->where('tenant_id', $merchantTenant->id)->whereIn('status', [\App\Models\IncompleteLead::STATUS_ABANDONED, \App\Models\IncompleteLead::STATUS_INCOMPLETE])->count()
             : 0;
-        $navItems = [
-            ['label' => 'Overview', 'icon' => 'bi-grid-1x2-fill', 'route' => 'dashboard.index', 'active' => 'dashboard.index', 'badge' => 0],
-            ['label' => 'Products', 'icon' => 'bi-box-seam-fill', 'route' => 'dashboard.products.index', 'active' => 'dashboard.products.*', 'badge' => 0],
-            ['label' => 'Templates', 'icon' => 'bi-palette2', 'route' => 'dashboard.templates.index', 'active' => 'dashboard.templates.*', 'badge' => 0],
-            ['label' => 'Funnel Pages', 'icon' => 'bi-layout-text-window-reverse', 'route' => 'dashboard.funnels.index', 'active' => 'dashboard.funnels.*', 'badge' => 0],
-            ['label' => 'Orders', 'icon' => 'bi-bag-check-fill', 'route' => 'dashboard.orders.index', 'active' => 'dashboard.orders.*', 'badge' => $pendingOrdersCount],
-            ['label' => 'Incomplete Leads', 'icon' => 'bi-telephone-inbound-fill', 'route' => 'dashboard.leads.index', 'active' => 'dashboard.leads.*', 'badge' => $abandonedLeadsCount],
-            ['label' => 'Profit & Ads', 'icon' => 'bi-graph-up-arrow', 'route' => 'dashboard.analytics.index', 'active' => 'dashboard.analytics.*', 'badge' => 0],
-            ['label' => 'Wallet & Billing', 'icon' => 'bi-wallet2', 'route' => 'dashboard.wallet.index', 'active' => 'dashboard.wallet.*', 'badge' => 0],
-            ['label' => 'Integrations', 'icon' => 'bi-plug-fill', 'route' => 'dashboard.integrations.index', 'active' => 'dashboard.integrations.*', 'badge' => 0],
-            ['label' => 'Store Settings', 'icon' => 'bi-gear-fill', 'route' => 'dashboard.settings.index', 'active' => 'dashboard.settings.*', 'badge' => 0],
+        $allNavItems = [
+            ['label' => 'Overview', 'icon' => 'bi-grid-1x2-fill', 'route' => 'dashboard.index', 'active' => 'dashboard.index', 'badge' => 0, 'perm' => null],
+            ['label' => 'Products', 'icon' => 'bi-box-seam-fill', 'route' => 'dashboard.products.index', 'active' => 'dashboard.products.*', 'badge' => 0, 'perm' => 'manage_products'],
+            ['label' => 'Templates', 'icon' => 'bi-palette2', 'route' => 'dashboard.templates.index', 'active' => 'dashboard.templates.*', 'badge' => 0, 'perm' => 'manage_products'],
+            ['label' => 'Funnel Pages', 'icon' => 'bi-layout-text-window-reverse', 'route' => 'dashboard.funnels.index', 'active' => 'dashboard.funnels.*', 'badge' => 0, 'perm' => 'manage_products'],
+            ['label' => 'Orders', 'icon' => 'bi-bag-check-fill', 'route' => 'dashboard.orders.index', 'active' => 'dashboard.orders.*', 'badge' => $pendingOrdersCount, 'perm' => 'manage_orders'],
+            ['label' => 'Incomplete Leads', 'icon' => 'bi-telephone-inbound-fill', 'route' => 'dashboard.leads.index', 'active' => 'dashboard.leads.*', 'badge' => $abandonedLeadsCount, 'perm' => 'manage_leads'],
+            ['label' => 'Analytics', 'icon' => 'bi-graph-up-arrow', 'route' => 'dashboard.analytics.index', 'active' => 'dashboard.analytics.*', 'badge' => 0, 'perm' => 'view_analytics'],
+            ['label' => 'Staff & RBAC', 'icon' => 'bi-people-fill', 'route' => 'dashboard.staff.index', 'active' => 'dashboard.staff.*', 'badge' => 0, 'perm' => 'owner_only'],
+            ['label' => 'Wallet & Billing', 'icon' => 'bi-wallet2', 'route' => 'dashboard.wallet.index', 'active' => 'dashboard.wallet.*', 'badge' => 0, 'perm' => 'owner_only'],
+            ['label' => 'Integrations', 'icon' => 'bi-plug-fill', 'route' => 'dashboard.integrations.index', 'active' => 'dashboard.integrations.*', 'badge' => 0, 'perm' => 'manage_settings'],
         ];
+        $navItems = array_values(array_filter($allNavItems, function (array $item) use ($merchantTenant, $currentUser, $isTenantOwner): bool {
+            if ($item['perm'] === null || ! $merchantTenant || ! $currentUser) {
+                return true;
+            }
+            if ($item['perm'] === 'owner_only') {
+                return $isTenantOwner;
+            }
+
+            return $currentUser->hasTenantPermission($merchantTenant, $item['perm']);
+        }));
     @endphp
 
     <div class="container-fluid px-0 min-vh-100 d-flex flex-column" x-data="{ sidebarCollapsed: false }">

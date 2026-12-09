@@ -24,6 +24,8 @@ class Order extends Model
     public const STATUS_RETURNED = 'returned';
     public const STATUS_CANCELLED = 'cancelled';
 
+    public ?string $trackingEventId = null;
+
     protected $fillable = [
         'tenant_id',
         'funnel_page_id',

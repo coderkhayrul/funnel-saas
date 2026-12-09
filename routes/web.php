@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Dashboard\AnalyticsController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\FunnelController;
 use App\Http\Controllers\Dashboard\IncompleteLeadController;
+use App\Http\Controllers\Dashboard\IntegrationSettingsController;
 use App\Http\Controllers\Dashboard\OrderController;
 use App\Http\Controllers\Dashboard\ProductController;
+use App\Http\Controllers\Dashboard\StaffController;
 use App\Http\Controllers\Dashboard\TemplateController;
 use App\Http\Controllers\Dashboard\WalletController;
 use App\Http\Controllers\HomeController;
@@ -27,38 +30,67 @@ Route::middleware(['tenant.owner'])
     ->group(function (): void {
         Route::get('/', [DashboardController::class, 'index'])->name('index');
 
-        // Product & Inventory Catalog
-        Route::resource('products', ProductController::class)->except(['show']);
+        // Product & Inventory Catalog + 15 Templates + Livewire Funnel Builder
+        Route::middleware('tenant.permission:manage_products')->group(function (): void {
+            Route::resource('products', ProductController::class)->except(['show']);
 
-        // 15 Bangla Funnel Templates Gallery
-        Route::get('/templates', [TemplateController::class, 'index'])->name('templates.index');
-        Route::get('/templates/{funnelTemplate}/preview', [TemplateController::class, 'preview'])->name('templates.preview');
-        Route::post('/templates/{funnelTemplate}/use', [TemplateController::class, 'useTemplate'])->name('templates.use');
+            Route::get('/templates', [TemplateController::class, 'index'])->name('templates.index');
+            Route::get('/templates/{funnelTemplate}/preview', [TemplateController::class, 'preview'])->name('templates.preview');
+            Route::post('/templates/{funnelTemplate}/use', [TemplateController::class, 'useTemplate'])->name('templates.use');
 
-        // Merchant Funnel Pages & Livewire Drag-and-Drop Builder
-        Route::get('/funnels', [FunnelController::class, 'index'])->name('funnels.index');
-        Route::get('/funnels/{funnelPage}/preview', [FunnelController::class, 'preview'])->name('funnels.preview');
-        Route::post('/funnels/{funnelPage}/toggle-publish', [FunnelController::class, 'togglePublish'])->name('funnels.toggle-publish');
-        Route::delete('/funnels/{funnelPage}', [FunnelController::class, 'destroy'])->name('funnels.destroy');
-        Route::get('/funnels/{funnelPage}/builder', FunnelBuilder::class)->name('funnels.builder');
+            Route::get('/funnels', [FunnelController::class, 'index'])->name('funnels.index');
+            Route::get('/funnels/{funnelPage}/preview', [FunnelController::class, 'preview'])->name('funnels.preview');
+            Route::post('/funnels/{funnelPage}/toggle-publish', [FunnelController::class, 'togglePublish'])->name('funnels.toggle-publish');
+            Route::delete('/funnels/{funnelPage}', [FunnelController::class, 'destroy'])->name('funnels.destroy');
+            Route::get('/funnels/{funnelPage}/builder', FunnelBuilder::class)->name('funnels.builder');
+        });
 
-        // Orders & Bulk Invoice Printing
-        Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-        Route::get('/orders/print-invoices', [OrderController::class, 'printInvoices'])->name('orders.print-invoices');
-        Route::post('/orders/bulk-status', [OrderController::class, 'bulkStatus'])->name('orders.bulk-status');
-        Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.update-status');
+        // Orders, Courier Booking, Fraud Shield & Bulk Invoice Printing
+        Route::middleware('tenant.permission:manage_orders')->group(function (): void {
+            Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+            Route::get('/orders/print-invoices', [OrderController::class, 'printInvoices'])->name('orders.print-invoices');
+            Route::post('/orders/bulk-status', [OrderController::class, 'bulkStatus'])->name('orders.bulk-status');
+            Route::post('/orders/bulk-courier', [OrderController::class, 'bulkSendToCourier'])->name('orders.bulk-courier');
+            Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.update-status');
+            Route::post('/orders/{order}/courier', [OrderController::class, 'sendToCourier'])->name('orders.courier');
+            Route::post('/orders/{order}/fraud-refresh', [OrderController::class, 'refreshFraudScore'])->name('orders.fraud-refresh');
+        });
 
         // Incomplete Leads Recovery
-        Route::get('/leads', [IncompleteLeadController::class, 'index'])->name('leads.index');
-        Route::post('/leads/{lead}/called', [IncompleteLeadController::class, 'markCalled'])->name('leads.called');
-        Route::post('/leads/{lead}/convert', [IncompleteLeadController::class, 'convertToOrder'])->name('leads.convert');
+        Route::middleware('tenant.permission:manage_leads')->group(function (): void {
+            Route::get('/leads', [IncompleteLeadController::class, 'index'])->name('leads.index');
+            Route::post('/leads/{lead}/called', [IncompleteLeadController::class, 'markCalled'])->name('leads.called');
+            Route::post('/leads/{lead}/convert', [IncompleteLeadController::class, 'convertToOrder'])->name('leads.convert');
+        });
 
-        // Prepaid Wallet & Billing
-        Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
-        Route::post('/wallet/manual', [WalletController::class, 'submitManual'])->name('wallet.manual');
-        Route::post('/wallet/uddoktapay', [WalletController::class, 'initiateUddoktaPay'])->name('wallet.uddoktapay');
-        Route::get('/wallet/uddoktapay/sandbox/{topupRequest}', [WalletController::class, 'sandbox'])->name('wallet.uddoktapay.sandbox');
-        Route::match(['get', 'post'], '/wallet/uddoktapay/callback/{topupRequest}', [WalletController::class, 'uddoktapayCallback'])->name('wallet.uddoktapay.callback');
+        // Net Profit & ROAS Analytics
+        Route::middleware('tenant.permission:view_analytics')->group(function (): void {
+            Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
+            Route::post('/analytics/ad-spend', [AnalyticsController::class, 'storeAdSpend'])->name('analytics.ad-spend.store');
+            Route::delete('/analytics/ad-spend/{adSpend}', [AnalyticsController::class, 'destroyAdSpend'])->name('analytics.ad-spend.destroy');
+        });
+
+        // Merchant Integrations Settings
+        Route::middleware('tenant.permission:manage_settings')->group(function (): void {
+            Route::get('/settings/integrations', [IntegrationSettingsController::class, 'index'])->name('integrations.index');
+            Route::put('/settings/integrations/couriers', [IntegrationSettingsController::class, 'updateCouriers'])->name('integrations.couriers');
+            Route::put('/settings/integrations/tracking', [IntegrationSettingsController::class, 'updateTracking'])->name('integrations.tracking');
+            Route::put('/settings/integrations/sms', [IntegrationSettingsController::class, 'updateSms'])->name('integrations.sms');
+        });
+
+        // Owner-Only Sections: Prepaid Wallet & Staff RBAC
+        Route::middleware('tenant.permission:owner_only')->group(function (): void {
+            Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
+            Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
+            Route::put('/staff/{staff}', [StaffController::class, 'update'])->name('staff.update');
+            Route::delete('/staff/{staff}', [StaffController::class, 'destroy'])->name('staff.destroy');
+
+            Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
+            Route::post('/wallet/manual', [WalletController::class, 'submitManual'])->name('wallet.manual');
+            Route::post('/wallet/uddoktapay', [WalletController::class, 'initiateUddoktaPay'])->name('wallet.uddoktapay');
+            Route::get('/wallet/uddoktapay/sandbox/{topupRequest}', [WalletController::class, 'sandbox'])->name('wallet.uddoktapay.sandbox');
+            Route::match(['get', 'post'], '/wallet/uddoktapay/callback/{topupRequest}', [WalletController::class, 'uddoktapayCallback'])->name('wallet.uddoktapay.callback');
+        });
     });
 
 Route::post('/webhooks/uddoktapay/{topupRequest}', [WalletController::class, 'uddoktapayWebhook'])

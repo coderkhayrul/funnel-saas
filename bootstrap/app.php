@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Tenant\Middleware\CheckTenantPermission;
 use App\Domains\Tenant\Middleware\EnsureTenantOwner;
 use App\Domains\Tenant\Middleware\IdentifyTenant;
 use Illuminate\Foundation\Application;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'tenant' => IdentifyTenant::class,
             'tenant.owner' => EnsureTenantOwner::class,
+            'tenant.permission' => CheckTenantPermission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -161,7 +161,9 @@ class OrderService
             });
         });
 
-        OrderCreated::dispatch($order, (string) Str::uuid());
+        $eventId = (string) Str::uuid();
+        OrderCreated::dispatch($order, $eventId);
+        $order->trackingEventId = $eventId;
 
         return $order;
     }

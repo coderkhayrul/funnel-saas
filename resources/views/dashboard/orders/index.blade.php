@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
 @section('title', 'Orders Management')
-@section('page-title', 'অর্ডার ম্যানেজমেন্ট ও ইনভয়েস')
+@section('page-title', 'অর্ডার ম্যানেজমেন্ট ও কুরিয়ার বুকিং')
 
 @section('content')
     @php
@@ -50,7 +50,7 @@
 
         {{-- Search & Bulk Action Toolbar --}}
         <div class="row g-3 align-items-center mb-4">
-            <div class="col-12 col-lg-5">
+            <div class="col-12 col-xl-4">
                 <form method="GET" action="{{ route('dashboard.orders.index') }}" class="d-flex gap-2">
                     <input type="hidden" name="status" value="{{ $activeStatus }}">
                     <div class="input-group">
@@ -61,10 +61,10 @@
                 </form>
             </div>
 
-            <div class="col-12 col-lg-7 d-flex flex-wrap justify-content-lg-end align-items-center gap-2">
+            <div class="col-12 col-xl-8 d-flex flex-wrap justify-content-xl-end align-items-center gap-2">
                 <form method="POST" action="{{ route('dashboard.orders.bulk-status') }}" class="d-flex align-items-center gap-2">
                     @csrf
-                    <template x-for="id in selectedIds" :key="id">
+                    <template x-for="id in selectedIds" :key="'st-' + id">
                         <input type="hidden" name="order_ids[]" :value="id">
                     </template>
                     <select name="order_status" class="form-select form-select-sm" :disabled="selectedIds.length === 0" required>
@@ -77,6 +77,22 @@
                     </select>
                     <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap" :disabled="selectedIds.length === 0">
                         Apply (<span x-text="selectedIds.length"></span>)
+                    </button>
+                </form>
+
+                <form method="POST" action="{{ route('dashboard.orders.bulk-courier') }}" class="d-flex align-items-center gap-2">
+                    @csrf
+                    <template x-for="id in selectedIds" :key="'cr-' + id">
+                        <input type="hidden" name="order_ids[]" :value="id">
+                    </template>
+                    <select name="courier" class="form-select form-select-sm" :disabled="selectedIds.length === 0">
+                        <option value="steadfast" @selected($defaultCourier === 'steadfast')>Steadfast</option>
+                        <option value="pathao" @selected($defaultCourier === 'pathao')>Pathao</option>
+                        <option value="redx" @selected($defaultCourier === 'redx')>RedX</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-success text-nowrap d-inline-flex align-items-center gap-1" :disabled="selectedIds.length === 0">
+                        <i class="bi bi-truck"></i>
+                        <span>Send to Courier</span>
                     </button>
                 </form>
 
@@ -106,7 +122,8 @@
                                         <th>Customer</th>
                                         <th>Items</th>
                                         <th>Amount</th>
-                                        <th>Fraud Risk</th>
+                                        <th>Fraud Shield / Score</th>
+                                        <th>Courier &amp; Consignment</th>
                                         <th>Status</th>
                                         <th class="text-end">Actions</th>
                                     </tr>
@@ -114,16 +131,13 @@
                                 <tbody class="small">
                                     @forelse($orders as $order)
                                         @php
-                                            $risk = $order->fraudRiskLevel();
+                                            $scoreInfo = $fraudScores[$order->id] ?? ['delivery_success_rate' => 100, 'risk_level' => 'low'];
+                                            $successRate = $scoreInfo['delivery_success_rate'];
+                                            $risk = $scoreInfo['risk_level'];
                                             $riskBadge = match($risk) {
                                                 'high' => 'bg-danger-subtle text-danger',
                                                 'medium' => 'bg-warning-subtle text-warning',
                                                 default => 'bg-success-subtle text-success',
-                                            };
-                                            $riskLabel = match($risk) {
-                                                'high' => 'High Risk',
-                                                'medium' => 'Medium Risk',
-                                                default => 'Low Risk',
                                             };
                                         @endphp
                                         <tr>
@@ -137,7 +151,7 @@
                                             <td>
                                                 <div class="fw-semibold">{{ $order->customer_name }}</div>
                                                 <div>{{ $order->customer_phone }}</div>
-                                                <div class="text-muted text-truncate" style="max-width: 220px;">{{ $order->customer_address }}</div>
+                                                <div class="text-muted text-truncate" style="max-width: 180px;">{{ $order->customer_address }}</div>
                                             </td>
                                             <td>
                                                 @foreach(($order->items ?? []) as $item)
@@ -152,9 +166,37 @@
                                                 <div class="text-muted">Ship: &#2547;{{ number_format((float) $order->delivery_charge, 0) }}</div>
                                             </td>
                                             <td>
-                                                <span class="badge {{ $riskBadge }}">
-                                                    {{ $riskLabel }} ({{ number_format((float) ($order->fraud_risk_score ?? 0), 0) }}%)
-                                                </span>
+                                                <div class="d-flex align-items-center gap-1">
+                                                    <span class="badge {{ $riskBadge }}">
+                                                        {{ number_format((float) $successRate, 0) }}% Delivery
+                                                    </span>
+                                                    <form method="POST" action="{{ route('dashboard.orders.fraud-refresh', $order) }}">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-link btn-sm p-0 text-secondary" title="Refresh Score">
+                                                            <i class="bi bi-arrow-clockwise"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                                <div class="text-muted">{{ ucfirst($risk) }} Risk</div>
+                                            </td>
+                                            <td>
+                                                @if($order->consignment_id)
+                                                    <div class="d-flex flex-column gap-1">
+                                                        <span class="badge bg-info-subtle text-info align-self-start">
+                                                            <i class="bi bi-truck me-1"></i>{{ strtoupper((string) $order->courier_name) }}
+                                                        </span>
+                                                        <code class="small">{{ $order->consignment_id }}</code>
+                                                    </div>
+                                                @else
+                                                    <form method="POST" action="{{ route('dashboard.orders.courier', $order) }}" class="d-inline-flex align-items-center gap-1">
+                                                        @csrf
+                                                        <input type="hidden" name="courier" value="{{ $defaultCourier }}">
+                                                        <button type="submit" class="btn btn-sm btn-outline-success text-nowrap d-inline-flex align-items-center gap-1">
+                                                            <i class="bi bi-send-fill"></i>
+                                                            <span>Send to Courier</span>
+                                                        </button>
+                                                    </form>
+                                                @endif
                                             </td>
                                             <td>
                                                 <form method="POST" action="{{ route('dashboard.orders.update-status', $order) }}">
@@ -181,7 +223,7 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="8" class="text-center text-secondary py-5">
+                                            <td colspan="9" class="text-center text-secondary py-5">
                                                 এই ক্যাটাগরিতে কোনো অর্ডার পাওয়া যায়নি।
                                             </td>
                                         </tr>

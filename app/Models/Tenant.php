@@ -22,6 +22,7 @@ class Tenant extends Model
         'per_order_fee',
         'tracking_config',
         'courier_config',
+        'sms_config',
         'is_active',
     ];
 
@@ -37,6 +38,7 @@ class Tenant extends Model
             'per_order_fee' => 'decimal:2',
             'tracking_config' => 'encrypted:array',
             'courier_config' => 'encrypted:array',
+            'sms_config' => 'encrypted:array',
             'is_active' => 'boolean',
         ];
     }
@@ -98,5 +100,15 @@ class Tenant extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function dailyAdSpends(): HasMany
+    {
+        return $this->hasMany(DailyAdSpend::class);
+    }
+
+    public function staffMembers(): HasMany
+    {
+        return $this->hasMany(TenantStaff::class);
     }
 }

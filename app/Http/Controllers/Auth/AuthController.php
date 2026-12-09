@@ -38,6 +38,13 @@ class AuthController extends Controller
         $user = Auth::user();
         $tenant = $user?->tenant()->first();
 
+        if (! $tenant && $user) {
+            $tenant = \App\Models\TenantStaff::withoutGlobalScope('tenant')
+                ->with('tenant')
+                ->where('user_id', $user->id)
+                ->first()?->tenant;
+        }
+
         if ($tenant) {
             return redirect()->away($this->onboardingService->dashboardUrl($tenant, $request));
         }

@@ -36,6 +36,35 @@ class User extends Authenticatable
     }
 
     /**
+     * Get staff memberships assigned to this user across merchant stores.
+     */
+    public function staffMemberships(): HasMany
+    {
+        return $this->hasMany(TenantStaff::class);
+    }
+
+    /**
+     * Check whether the user is the owner or holds the given permission on the tenant.
+     */
+    public function hasTenantPermission(Tenant $tenant, string $permission): bool
+    {
+        if ((int) $tenant->user_id === (int) $this->id) {
+            return true;
+        }
+
+        $membership = TenantStaff::withoutGlobalScope('tenant')
+            ->where('tenant_id', $tenant->id)
+            ->where('user_id', $this->id)
+            ->first();
+
+        if (! $membership) {
+            return false;
+        }
+
+        return in_array($permission, $membership->permissions ?? [], true);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

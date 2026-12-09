@@ -93,3 +93,28 @@
         </div>
     </section>
 @endsection
+
+@push('scripts')
+    @php
+        $trackingEventId = session('tracking_event_id');
+    @endphp
+    @if($trackingEventId)
+        <script>
+            (function () {
+                const eventId = @js($trackingEventId);
+                const total = @js((float) $order->total_amount);
+                const invoice = @js($order->invoice_no);
+
+                if (typeof window.fbq === 'function') {
+                    window.fbq('track', 'Purchase', { value: total, currency: 'BDT', order_id: invoice }, { eventID: eventId });
+                }
+                if (window.ttq && typeof window.ttq.track === 'function') {
+                    window.ttq.track('CompletePayment', { value: total, currency: 'BDT', order_id: invoice }, { event_id: eventId });
+                }
+                if (typeof window.gtag === 'function') {
+                    window.gtag('event', 'purchase', { transaction_id: invoice, value: total, currency: 'BDT' });
+                }
+            })();
+        </script>
+    @endif
+@endpush

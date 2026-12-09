@@ -131,10 +131,12 @@ class StorefrontController extends Controller
 
         $slug = $funnel?->slug ?? 'order';
 
-        return redirect()->route('storefront.thank-you', [
-            'slug' => $slug,
-            'invoiceNo' => $order->invoice_no,
-        ]);
+        return redirect()
+            ->route('storefront.thank-you', [
+                'slug' => $slug,
+                'invoiceNo' => $order->invoice_no,
+            ])
+            ->with('tracking_event_id', $order->trackingEventId);
     }
 
     /**
