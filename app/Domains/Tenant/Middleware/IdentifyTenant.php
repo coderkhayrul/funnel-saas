@@ -22,6 +22,9 @@ class IdentifyTenant
         $this->configureSessionDomain($host, $centralDomains);
 
         if ($this->isCentralDomain($host, $centralDomains)) {
+            app()->forgetInstance('current_tenant');
+            view()->share('currentTenant', null);
+
             return $next($request);
         }
 

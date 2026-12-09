@@ -90,25 +90,48 @@ class Phase6SuperAdminAndProductionTest extends TestCase
         $admin = User::where('email', 'admin@funnel-saas.test')->firstOrFail();
         $tenant1 = Tenant::where('subdomain', 'demo1')->firstOrFail();
 
-        // Impersonate demo1
-        $impersonateResponse = $this->actingAs($admin)
-            ->post("http://funnel-saas.test/admin/tenants/{$tenant1->id}/impersonate");
+        // Login as Super Admin via real login route
+        $this->post('http://funnel-saas.test/login', [
+            'email' => 'admin@funnel-saas.test',
+            'password' => 'password',
+        ])->assertRedirect('http://funnel-saas.test/admin/dashboard');
+
+        // Render /admin/tenants and verify standalone impersonate form with CSRF token
+        $listPage = $this->get('http://funnel-saas.test/admin/tenants')
+            ->assertOk()
+            ->assertSee('Login as Merchant');
+
+        $token = csrf_token();
+        $this->assertStringContainsString("action=\"/admin/tenants/{$tenant1->id}/impersonate\"", $listPage->getContent());
+        $this->assertStringContainsString('name="_token" value="' . $token . '"', $listPage->getContent());
+
+        // Impersonate demo1 with explicit _token
+        $impersonateResponse = $this->post("http://funnel-saas.test/admin/tenants/{$tenant1->id}/impersonate", [
+            '_token' => $token,
+        ]);
 
         $impersonateResponse->assertRedirect('http://demo1.funnel-saas.test/dashboard');
         $this->assertSame($tenant1->user_id, auth()->id());
         $this->assertSame($admin->id, session('impersonator_id'));
 
-        // Merchant dashboard shows warning banner & Return button
-        $this->get('http://demo1.funnel-saas.test/dashboard')
+        // Merchant dashboard shows warning banner & Return button with CSRF
+        $dashboardPage = $this->get('http://demo1.funnel-saas.test/dashboard')
             ->assertOk()
             ->assertSee('Super Admin Impersonation Active')
             ->assertSee('Return to Super Admin');
 
-        // Leave impersonation restores Super Admin
-        $leaveResponse = $this->post('http://demo1.funnel-saas.test/impersonate/leave');
+        $this->assertStringContainsString('/impersonate/leave', $dashboardPage->getContent());
+
+        // Leave impersonation restores Super Admin and redirects back to /admin/tenants
+        $leaveResponse = $this->post('http://demo1.funnel-saas.test/impersonate/leave', [
+            '_token' => csrf_token(),
+        ]);
         $leaveResponse->assertRedirect('http://funnel-saas.test/admin/tenants');
         $this->assertSame($admin->id, auth()->id());
         $this->assertNull(session('impersonator_id'));
+
+        // Accessing /admin/tenants after returning works with 200 OK
+        $this->get('http://funnel-saas.test/admin/tenants')->assertOk();
     }
 
     public function test_admin_topup_approval_credits_wallet_and_zero_balance_shows_store_unavailable(): void
@@ -125,12 +148,47 @@ class Phase6SuperAdminAndProductionTest extends TestCase
 
         $balanceBefore = (float) $tenant1->wallet_balance;
 
+        // Render /admin/billing and verify standalone Approve & Reject forms with CSRF tokens
+        $billingPage = $this->actingAs($admin)
+            ->get('http://funnel-saas.test/admin/billing')
+            ->assertOk()
+            ->assertSee($topup->trx_id);
+
+        $token = csrf_token();
+        $this->assertStringContainsString("action=\"/admin/billing/{$topup->id}/approve\"", $billingPage->getContent());
+        $this->assertStringContainsString("action=\"/admin/billing/{$topup->id}/reject\"", $billingPage->getContent());
+        $this->assertStringContainsString('name="_token" value="' . $token . '"', $billingPage->getContent());
+
         $this->actingAs($admin)
-            ->post("http://funnel-saas.test/admin/billing/{$topup->id}/approve")
+            ->post("http://funnel-saas.test/admin/billing/{$topup->id}/approve", [
+                '_token' => $token,
+            ])
             ->assertRedirect();
 
         $this->assertSame(WalletTopupRequest::STATUS_APPROVED, $topup->fresh()->status);
         $this->assertSame($balanceBefore + (float) $topup->amount, (float) $tenant1->fresh()->wallet_balance);
+
+        // Also verify rejecting a pending top-up request succeeds without 419 or crediting balance
+        $rejectTarget = WalletTopupRequest::withoutGlobalScope('tenant')->create([
+            'tenant_id' => $tenant1->id,
+            'gateway' => WalletTopupRequest::GATEWAY_NAGAD_MANUAL,
+            'amount' => 500.00,
+            'trx_id' => 'NGDREJ123',
+            'sender_number' => '01711000001',
+            'status' => WalletTopupRequest::STATUS_PENDING,
+        ]);
+
+        $balanceAfterApprove = (float) $tenant1->fresh()->wallet_balance;
+
+        $this->actingAs($admin)
+            ->post("http://funnel-saas.test/admin/billing/{$rejectTarget->id}/reject", [
+                '_token' => csrf_token(),
+                'admin_note' => 'Invalid TrxID',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame(WalletTopupRequest::STATUS_REJECTED, $rejectTarget->fresh()->status);
+        $this->assertSame($balanceAfterApprove, (float) $tenant1->fresh()->wallet_balance);
 
         // Zero wallet balance renders store-unavailable on public storefront
         $funnel1 = FunnelPage::withoutGlobalScope('tenant')

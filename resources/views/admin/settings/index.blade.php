@@ -8,7 +8,7 @@
         <div class="col-12 col-lg-8">
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4">
-                    <form method="POST" action="{{ route('admin.settings.update') }}" class="d-flex flex-column gap-3">
+                    <form method="POST" action="{{ route('admin.settings.update', [], false) }}" class="d-flex flex-column gap-3">
                         @csrf
                         @method('PUT')
 

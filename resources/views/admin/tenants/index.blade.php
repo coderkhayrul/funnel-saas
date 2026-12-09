@@ -77,7 +77,7 @@
                                                 <div class="text-secondary">Fee: &#2547;{{ number_format((float) $tenant->per_order_fee, 2) }}/order</div>
                                             </td>
                                             <td>
-                                                <form method="POST" action="{{ route('admin.tenants.toggle', $tenant) }}">
+                                                <form method="POST" action="{{ route('admin.tenants.toggle', $tenant, false) }}" class="d-inline">
                                                     @csrf
                                                     <button type="submit" class="btn btn-sm {{ $tenant->is_active ? 'btn-success-subtle text-success border-success-subtle' : 'btn-danger-subtle text-danger border-danger-subtle' }} border">
                                                         {{ $tenant->is_active ? 'Active' : 'Suspended' }}
@@ -90,7 +90,7 @@
                                                             class="btn btn-sm btn-outline-secondary"
                                                             data-bs-toggle="modal"
                                                             data-bs-target="#feeModal"
-                                                            @click="openFeeModal(@js(route('admin.tenants.fee', $tenant)), @js($tenant->store_name), @js((float) $tenant->per_order_fee))">
+                                                            @click="openFeeModal(@js(route('admin.tenants.fee', $tenant, false)), @js($tenant->store_name), @js((float) $tenant->per_order_fee))">
                                                         Fee
                                                     </button>
 
@@ -98,11 +98,11 @@
                                                             class="btn btn-sm btn-outline-primary"
                                                             data-bs-toggle="modal"
                                                             data-bs-target="#walletAdjustModal"
-                                                            @click="openWalletModal(@js(route('admin.tenants.wallet', $tenant)), @js($tenant->store_name))">
+                                                            @click="openWalletModal(@js(route('admin.tenants.wallet', $tenant, false)), @js($tenant->store_name))">
                                                         Wallet
                                                     </button>
 
-                                                    <form method="POST" action="{{ route('admin.tenants.impersonate', $tenant) }}">
+                                                    <form method="POST" action="{{ route('admin.tenants.impersonate', $tenant, false) }}" class="d-inline">
                                                         @csrf
                                                         <button type="submit" class="btn btn-sm btn-dark d-inline-flex align-items-center gap-1">
                                                             <i class="bi bi-box-arrow-in-right"></i>

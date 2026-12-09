@@ -39,7 +39,7 @@
                                             </span>
                                         </td>
                                         <td>
-                                            <form method="POST" action="{{ route('admin.templates.toggle', $tpl) }}">
+                                            <form method="POST" action="{{ route('admin.templates.toggle', $tpl, false) }}" class="d-inline">
                                                 @csrf
                                                 <button type="submit" class="btn btn-sm {{ $tpl->is_active ? 'btn-success-subtle text-success border-success-subtle' : 'btn-danger-subtle text-danger border-danger-subtle' }} border">
                                                     {{ $tpl->is_active ? 'Active' : 'Disabled' }}

@@ -112,7 +112,7 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                                     <li>
-                                        <form method="POST" action="{{ route('logout') }}">
+                                        <form method="POST" action="{{ route('logout', [], false) }}">
                                             @csrf
                                             <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-2">
                                                 <i class="bi bi-box-arrow-right"></i>

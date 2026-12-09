@@ -38,17 +38,17 @@
                                         <td class="text-end">
                                             <div class="d-inline-flex gap-1">
                                                 @if($tenant->custom_domain_status !== 'active')
-                                                    <form method="POST" action="{{ route('admin.domains.verify', $tenant) }}">
+                                                    <form method="POST" action="{{ route('admin.domains.verify', $tenant, false) }}" class="d-inline">
                                                         @csrf
                                                         <button type="submit" class="btn btn-sm btn-primary">Verify DNS &amp; Activate</button>
                                                     </form>
-                                                    <form method="POST" action="{{ route('admin.domains.verify', $tenant) }}">
+                                                    <form method="POST" action="{{ route('admin.domains.verify', $tenant, false) }}" class="d-inline">
                                                         @csrf
                                                         <input type="hidden" name="force" value="1">
                                                         <button type="submit" class="btn btn-sm btn-outline-success">Force Activate</button>
                                                     </form>
                                                 @else
-                                                    <form method="POST" action="{{ route('admin.domains.deactivate', $tenant) }}">
+                                                    <form method="POST" action="{{ route('admin.domains.deactivate', $tenant, false) }}" class="d-inline">
                                                         @csrf
                                                         <button type="submit" class="btn btn-sm btn-outline-danger">Deactivate</button>
                                                     </form>

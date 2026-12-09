@@ -55,11 +55,11 @@
                                         <td class="text-end">
                                             @if($req->status === 'pending')
                                                 <div class="d-inline-flex gap-1">
-                                                    <form method="POST" action="{{ route('admin.billing.approve', $req->id) }}">
+                                                    <form method="POST" action="{{ route('admin.billing.approve', $req->id, false) }}" class="d-inline">
                                                         @csrf
                                                         <button type="submit" class="btn btn-sm btn-success">Approve</button>
                                                     </form>
-                                                    <form method="POST" action="{{ route('admin.billing.reject', $req->id) }}">
+                                                    <form method="POST" action="{{ route('admin.billing.reject', $req->id, false) }}" class="d-inline">
                                                         @csrf
                                                         <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
                                                     </form>

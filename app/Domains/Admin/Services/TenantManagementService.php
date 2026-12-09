@@ -98,8 +98,9 @@ class TenantManagementService
      */
     public function loginAsTenant(Tenant $tenant, User $superAdmin, Request $request): string
     {
-        $centralDomain = IdentifyTenant::matchCentralDomainForHost($request->getHost())
-            ?? strtolower((string) config('app.central_domain', 'funnel-saas.test'));
+        $tenant->loadMissing('owner');
+
+        $centralDomain = strtolower((string) config('app.central_domain', 'funnel-saas.test'));
         $scheme = $request->getScheme();
         $port = $request->getPort();
         $portSuffix = ($port && ! in_array($port, [80, 443], true)) ? ":{$port}" : '';
@@ -107,10 +108,15 @@ class TenantManagementService
         session()->put('impersonator_id', $superAdmin->id);
         session()->put('impersonator_return_url', "{$scheme}://{$centralDomain}{$portSuffix}/admin/tenants");
 
-        Auth::loginUsingId($tenant->user_id);
-        $request->session()->regenerate();
+        if ($tenant->owner) {
+            Auth::login($tenant->owner);
+        } else {
+            Auth::loginUsingId($tenant->user_id);
+        }
 
-        return $this->onboardingService->dashboardUrl($tenant, $request);
+        session()->save();
+
+        return "{$scheme}://{$tenant->subdomain}.{$centralDomain}{$portSuffix}/dashboard";
     }
 
     /**
@@ -129,16 +135,16 @@ class TenantManagementService
 
             if ($superAdmin) {
                 Auth::login($superAdmin);
-                $request->session()->regenerate();
             }
         }
+
+        session()->save();
 
         if (is_string($returnUrl) && $returnUrl !== '') {
             return $returnUrl;
         }
 
-        $centralDomain = IdentifyTenant::matchCentralDomainForHost($request->getHost())
-            ?? strtolower((string) config('app.central_domain', 'funnel-saas.test'));
+        $centralDomain = strtolower((string) config('app.central_domain', 'funnel-saas.test'));
         $scheme = $request->getScheme();
         $port = $request->getPort();
         $portSuffix = ($port && ! in_array($port, [80, 443], true)) ? ":{$port}" : '';
