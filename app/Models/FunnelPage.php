@@ -16,10 +16,13 @@ class FunnelPage extends Model
     protected $fillable = [
         'tenant_id',
         'product_id',
+        'funnel_template_id',
         'title',
         'slug',
         'blocks',
         'bundle_offers',
+        'theme_colors',
+        'is_digital',
         'is_published',
     ];
 
@@ -33,6 +36,8 @@ class FunnelPage extends Model
         return [
             'blocks' => 'array',
             'bundle_offers' => 'array',
+            'theme_colors' => 'array',
+            'is_digital' => 'boolean',
             'is_published' => 'boolean',
         ];
     }
@@ -40,6 +45,11 @@ class FunnelPage extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function template(): BelongsTo
+    {
+        return $this->belongsTo(FunnelTemplate::class, 'funnel_template_id');
     }
 
     public function incompleteLeads(): HasMany

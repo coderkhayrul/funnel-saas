@@ -6,6 +6,7 @@ use App\Domains\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Product extends Model
 {
@@ -20,6 +21,7 @@ class Product extends Model
         'selling_price',
         'stock_quantity',
         'weight_grams',
+        'variants',
         'image',
     ];
 
@@ -35,7 +37,13 @@ class Product extends Model
             'selling_price' => 'decimal:2',
             'stock_quantity' => 'integer',
             'weight_grams' => 'integer',
+            'variants' => 'array',
         ];
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image ? Storage::disk('public')->url($this->image) : null;
     }
 
     public function funnelPages(): HasMany

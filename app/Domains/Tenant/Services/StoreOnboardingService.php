@@ -92,24 +92,37 @@ class StoreOnboardingService
                 'slug' => 'starter-offer',
                 'blocks' => [
                     [
-                        'type' => 'hero',
+                        'id' => 'blk-hero-starter',
+                        'type' => 'hero_split',
+                        'variant' => 'light',
                         'badge' => 'সীমিত সময়ের অফার',
                         'heading' => $product->name . ' — আজই অর্ডার করুন',
                         'subheading' => 'সারাদেশে দ্রুত ক্যাশ-অন-ডেলিভারি সুবিধা।',
+                        'price_text' => '৳৯৯০',
                         'cta_text' => 'অর্ডার করতে চাই',
-                    ],
-                    [
-                        'type' => 'benefits',
-                        'title' => 'কেন আমাদের থেকে নিবেন?',
-                        'items' => [
+                        'highlights' => [
                             '১০০% অরিজিনাল প্রোডাক্ট গ্যারান্টি',
                             'সারা বাংলাদেশে হোম ডেলিভারি',
                             'পণ্য হাতে পেয়ে টাকা পরিশোধের সুবিধা',
                         ],
                     ],
                     [
+                        'id' => 'blk-benefits-starter',
+                        'type' => 'benefits_grid',
+                        'title' => 'কেন আমাদের থেকে নিবেন?',
+                        'items' => [
+                            ['icon' => 'bi-patch-check-fill', 'title' => '১০০% অরিজিনাল প্রোডাক্ট', 'desc' => 'সেরা মানের নিশ্চয়তা'],
+                            ['icon' => 'bi-truck', 'title' => 'দ্রুত হোম ডেলিভারি', 'desc' => 'সারা বাংলাদেশে ক্যাশ-অন-ডেলিভারি'],
+                            ['icon' => 'bi-shield-check', 'title' => 'সহজ রিটার্ন সুবিধা', 'desc' => 'পণ্য দেখে রিসিভ করার সুযোগ'],
+                        ],
+                    ],
+                    [
+                        'id' => 'blk-checkout-starter',
                         'type' => 'one_step_checkout',
-                        'is_digital' => false,
+                        'title' => 'অর্ডার কনফার্ম করতে ফর্ম পূরণ করুন',
+                        'cta_text' => 'অর্ডার কনফার্ম করুন',
+                        'inside_dhaka_fee' => 60,
+                        'outside_dhaka_fee' => 120,
                     ],
                 ],
                 'bundle_offers' => [

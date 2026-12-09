@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Merchant Dashboard') — {{ config('app.name', 'FunnelSaaS') }}</title>
+    <title>@yield('title', $title ?? 'Merchant Dashboard') — {{ config('app.name', 'FunnelSaaS') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +21,7 @@
         $navItems = [
             ['label' => 'Overview', 'icon' => 'bi-grid-1x2-fill', 'route' => 'dashboard.index', 'active' => 'dashboard.index'],
             ['label' => 'Products', 'icon' => 'bi-box-seam-fill', 'route' => 'dashboard.products.index', 'active' => 'dashboard.products.*'],
+            ['label' => 'Templates', 'icon' => 'bi-palette2', 'route' => 'dashboard.templates.index', 'active' => 'dashboard.templates.*'],
             ['label' => 'Funnel Pages', 'icon' => 'bi-layout-text-window-reverse', 'route' => 'dashboard.funnels.index', 'active' => 'dashboard.funnels.*'],
             ['label' => 'Orders', 'icon' => 'bi-bag-check-fill', 'route' => 'dashboard.orders.index', 'active' => 'dashboard.orders.*'],
             ['label' => 'Incomplete Leads', 'icon' => 'bi-telephone-inbound-fill', 'route' => 'dashboard.leads.index', 'active' => 'dashboard.leads.*'],
@@ -137,7 +138,7 @@
                                 <i class="bi bi-layout-sidebar-inset"></i>
                             </button>
 
-                            <h1 class="h5 mb-0 fw-semibold text-truncate">@yield('page-title', 'Dashboard')</h1>
+                            <h1 class="h5 mb-0 fw-semibold text-truncate">@yield('page-title', $pageTitle ?? 'Dashboard')</h1>
                         </div>
 
                         <div class="d-flex align-items-center gap-2 gap-md-3 ms-auto">
