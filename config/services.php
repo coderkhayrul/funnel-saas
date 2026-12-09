@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'uddoktapay' => [
+        'api_key' => env('UDDOKTAPAY_API_KEY', ''),
+        'base_url' => env('UDDOKTAPAY_BASE_URL', 'https://sandbox.uddoktapay.com/api'),
+        'sandbox' => (bool) env('UDDOKTAPAY_SANDBOX', true),
+    ],
+
 ];

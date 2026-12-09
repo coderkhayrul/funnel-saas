@@ -1,1 +1,11 @@
-//
+import * as bootstrap from 'bootstrap';
+import Alpine from 'alpinejs';
+
+window.bootstrap = bootstrap;
+
+// Livewire bundles and boots its own Alpine instance on dashboard/admin pages.
+// Boot standalone Alpine.js only when Livewire is not active on the page.
+if (!document.documentElement.hasAttribute('data-livewire') && !window.Alpine) {
+    window.Alpine = Alpine;
+    Alpine.start();
+}
