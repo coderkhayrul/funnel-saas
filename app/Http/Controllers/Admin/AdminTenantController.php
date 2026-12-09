@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Domains\Admin\Services\TenantManagementService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\AdjustTenantWalletRequest;
+use App\Http\Requests\Admin\UpdateTenantFeeRequest;
 use App\Models\Tenant;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -38,24 +40,18 @@ class AdminTenantController extends Controller
         ));
     }
 
-    public function updateFee(Request $request, Tenant $tenant): RedirectResponse
+    public function updateFee(UpdateTenantFeeRequest $request, Tenant $tenant): RedirectResponse
     {
-        $validated = $request->validate([
-            'per_order_fee' => ['required', 'numeric', 'min:0', 'max:500'],
-        ]);
+        $validated = $request->validated();
 
         $this->tenantService->updateOrderFee($tenant, (float) $validated['per_order_fee']);
 
         return back()->with('success', sprintf('Updated per-order fee for "%s".', $tenant->store_name));
     }
 
-    public function adjustWallet(Request $request, Tenant $tenant): RedirectResponse
+    public function adjustWallet(AdjustTenantWalletRequest $request, Tenant $tenant): RedirectResponse
     {
-        $validated = $request->validate([
-            'direction' => ['required', 'string', 'in:credit,debit'],
-            'amount' => ['required', 'numeric', 'min:0.01', 'max:1000000'],
-            'description' => ['required', 'string', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
         $this->tenantService->adjustWallet(
             $tenant,

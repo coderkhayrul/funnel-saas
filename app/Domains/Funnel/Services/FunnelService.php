@@ -147,6 +147,40 @@ class FunnelService
     }
 
     /**
+     * Find the latest published funnel page for a tenant storefront home.
+     */
+    public function findLatestPublishedForTenant(Tenant $tenant): ?FunnelPage
+    {
+        return FunnelPage::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('is_published', true)
+            ->latest()
+            ->first();
+    }
+
+    /**
+     * Find a published funnel page by slug for a tenant or fail with 404.
+     */
+    public function findPublishedBySlug(Tenant $tenant, string $slug): FunnelPage
+    {
+        return FunnelPage::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('slug', $slug)
+            ->where('is_published', true)
+            ->firstOrFail();
+    }
+
+    /**
+     * Find a tenant-owned funnel page by ID.
+     */
+    public function findByIdForTenant(Tenant $tenant, int $funnelPageId): ?FunnelPage
+    {
+        return FunnelPage::query()
+            ->where('tenant_id', $tenant->id)
+            ->find($funnelPageId);
+    }
+
+    /**
      * Clear the cached rendered HTML for a specific tenant funnel page.
      */
     public function forgetFunnelCache(int $tenantId, string $slug): void

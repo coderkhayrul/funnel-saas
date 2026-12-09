@@ -7,6 +7,7 @@ use App\Domains\Courier\Services\FraudCheckService;
 use App\Domains\Order\Services\OrderService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\BulkOrderActionRequest;
+use App\Http\Requests\Dashboard\BulkSendCourierRequest;
 use App\Http\Requests\Dashboard\UpdateOrderStatusRequest;
 use App\Models\Order;
 use App\Models\Tenant;
@@ -90,13 +91,9 @@ class OrderController extends Controller
         ));
     }
 
-    public function bulkSendToCourier(Request $request): RedirectResponse
+    public function bulkSendToCourier(BulkSendCourierRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'order_ids' => ['required', 'array', 'min:1'],
-            'order_ids.*' => ['integer'],
-            'courier' => ['nullable', 'string', 'in:steadfast,pathao,redx'],
-        ]);
+        $validated = $request->validated();
 
         /** @var Tenant $tenant */
         $tenant = app('current_tenant');

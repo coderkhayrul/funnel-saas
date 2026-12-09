@@ -277,6 +277,17 @@ class OrderService
     }
 
     /**
+     * Find a tenant order by invoice number or fail with 404.
+     */
+    public function findByInvoiceForTenant(Tenant $tenant, string $invoiceNo): Order
+    {
+        return Order::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('invoice_no', $invoiceNo)
+            ->firstOrFail();
+    }
+
+    /**
      * Fetch selected orders for bulk invoice printing.
      *
      * @param  array<int, int|string>  $orderIds

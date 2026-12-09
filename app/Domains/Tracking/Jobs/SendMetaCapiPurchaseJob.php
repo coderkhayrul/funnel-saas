@@ -7,6 +7,8 @@ use App\Models\Tenant;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class SendMetaCapiPurchaseJob implements ShouldQueue
 {
@@ -60,7 +62,21 @@ class SendMetaCapiPurchaseJob implements ShouldQueue
             $payload['test_event_code'] = (string) $tracking['meta_test_event_code'];
         }
 
-        Http::timeout(10)
-            ->post("https://graph.facebook.com/v21.0/{$pixelId}/events?access_token={$accessToken}", $payload);
+        try {
+            $response = Http::timeout(10)
+                ->post("https://graph.facebook.com/v21.0/{$pixelId}/events?access_token={$accessToken}", $payload);
+
+            if ($response->failed()) {
+                Log::warning('Meta CAPI purchase event failed', [
+                    'order_id' => $this->orderId,
+                    'status' => $response->status(),
+                ]);
+            }
+        } catch (Throwable $exception) {
+            Log::warning('Meta CAPI purchase request exception', [
+                'order_id' => $this->orderId,
+                'message' => $exception->getMessage(),
+            ]);
+        }
     }
 }

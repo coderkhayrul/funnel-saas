@@ -36,6 +36,10 @@ Route::post('/impersonate/leave', [ImpersonationController::class, 'leave'])
     ->middleware('auth')
     ->name('admin.impersonate.leave');
 
+Route::post('/admin/leave-impersonation', [ImpersonationController::class, 'leave'])
+    ->middleware('auth')
+    ->name('admin.leave-impersonation');
+
 // Super Admin Panel (Central Domain Only)
 Route::middleware(['super_admin'])
     ->prefix('admin')

@@ -4,11 +4,10 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Domains\Admin\Services\DomainVerificationService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\UpdateCustomDomainRequest;
 use App\Models\Tenant;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class DomainSettingsController extends Controller
 {
@@ -26,19 +25,11 @@ class DomainSettingsController extends Controller
         ]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(UpdateCustomDomainRequest $request): RedirectResponse
     {
         /** @var Tenant $tenant */
         $tenant = app('current_tenant');
-
-        $validated = $request->validate([
-            'custom_domain' => [
-                'nullable',
-                'string',
-                'max:255',
-                Rule::unique('tenants', 'custom_domain')->ignore($tenant->id),
-            ],
-        ]);
+        $validated = $request->validated();
 
         $this->domainService->submitMerchantDomain($tenant, $validated['custom_domain'] ?? null);
 

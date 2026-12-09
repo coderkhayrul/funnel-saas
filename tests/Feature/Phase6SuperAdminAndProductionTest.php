@@ -132,6 +132,23 @@ class Phase6SuperAdminAndProductionTest extends TestCase
 
         // Accessing /admin/tenants after returning works with 200 OK
         $this->get('http://funnel-saas.test/admin/tenants')->assertOk();
+
+        // Now impersonate again and navigate directly to /admin/billing WITHOUT clicking Return button
+        $this->post("http://funnel-saas.test/admin/tenants/{$tenant1->id}/impersonate", [
+            '_token' => csrf_token(),
+        ])->assertRedirect('http://demo1.funnel-saas.test/dashboard');
+
+        $this->assertSame($tenant1->user_id, auth()->id());
+        $this->assertSame($admin->id, session('impersonator_id'));
+
+        // Navigating directly to /admin/billing auto-restores Super Admin seamlessly (200 OK, no 403)
+        app()->forgetInstance('current_tenant');
+        $this->get('http://funnel-saas.test/admin/billing')
+            ->assertOk()
+            ->assertSee('Wallet Top-Up Requests');
+
+        $this->assertSame($admin->id, auth()->id());
+        $this->assertNull(session('impersonator_id'));
     }
 
     public function test_admin_topup_approval_credits_wallet_and_zero_balance_shows_store_unavailable(): void

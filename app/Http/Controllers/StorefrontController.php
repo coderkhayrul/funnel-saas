@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domains\Funnel\Services\FunnelService;
 use App\Domains\Order\Exceptions\InsufficientStockException;
 use App\Domains\Order\Services\IncompleteLeadService;
 use App\Domains\Order\Services\OrderService;
@@ -9,7 +10,6 @@ use App\Domains\Wallet\Exceptions\InsufficientWalletBalanceException;
 use App\Http\Requests\Storefront\CaptureLeadRequest;
 use App\Http\Requests\Storefront\CheckoutOrderRequest;
 use App\Models\FunnelPage;
-use App\Models\Order;
 use App\Models\Tenant;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -21,7 +21,8 @@ class StorefrontController extends Controller
 {
     public function __construct(
         protected OrderService $orderService,
-        protected IncompleteLeadService $leadService
+        protected IncompleteLeadService $leadService,
+        protected FunnelService $funnelService
     ) {}
 
     /**
@@ -36,11 +37,7 @@ class StorefrontController extends Controller
             return response()->view('errors.store-unavailable', ['tenant' => $tenant], 503);
         }
 
-        $funnel = FunnelPage::query()
-            ->where('tenant_id', $tenant->id)
-            ->where('is_published', true)
-            ->latest()
-            ->first();
+        $funnel = $this->funnelService->findLatestPublishedForTenant($tenant);
 
         if (! $funnel) {
             return view('storefront.home', [
@@ -68,11 +65,7 @@ class StorefrontController extends Controller
             return response()->view('errors.store-unavailable', ['tenant' => $tenant], 503);
         }
 
-        $funnel = FunnelPage::query()
-            ->where('tenant_id', $tenant->id)
-            ->where('slug', $slug)
-            ->where('is_published', true)
-            ->firstOrFail();
+        $funnel = $this->funnelService->findPublishedBySlug($tenant, $slug);
 
         return $this->renderCachedFunnel($tenant, $funnel);
     }
@@ -126,7 +119,7 @@ class StorefrontController extends Controller
         }
 
         $funnel = ! empty($validated['funnel_page_id'])
-            ? FunnelPage::query()->where('tenant_id', $tenant->id)->find((int) $validated['funnel_page_id'])
+            ? $this->funnelService->findByIdForTenant($tenant, (int) $validated['funnel_page_id'])
             : null;
 
         $slug = $funnel?->slug ?? 'order';
@@ -151,10 +144,7 @@ class StorefrontController extends Controller
         /** @var Tenant $tenant */
         $tenant = app('current_tenant');
 
-        $order = Order::query()
-            ->where('tenant_id', $tenant->id)
-            ->where('invoice_no', $invoiceNo)
-            ->firstOrFail();
+        $order = $this->orderService->findByInvoiceForTenant($tenant, $invoiceNo);
 
         return view('storefront.thank-you', [
             'tenant' => $tenant,

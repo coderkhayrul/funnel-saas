@@ -12,6 +12,7 @@ use App\Domains\Tracking\Jobs\SendMetaCapiPurchaseJob;
 use App\Domains\Tracking\Jobs\SendOrderNotificationJob;
 use App\Domains\Tracking\Jobs\SendTikTokEventsJob;
 use App\Domains\Tracking\Listeners\DispatchOrderTrackingAndNotifications;
+use App\Domains\Tracking\Services\SmsGatewayService;
 use App\Models\Order;
 use App\Models\TenantStaff;
 use App\Models\User;
@@ -309,5 +310,58 @@ class Phase5IntegrationsCourierAnalyticsAndRbacTest extends TestCase
         $this->actingAs($moderator)->get("{$host}/dashboard/wallet")->assertForbidden();
         $this->actingAs($moderator)->get("{$host}/dashboard/staff")->assertForbidden();
         $this->actingAs($moderator)->get("{$host}/dashboard/settings/integrations")->assertForbidden();
+    }
+
+    public function test_tracking_jobs_and_sms_handle_external_http_failures_gracefully(): void
+    {
+        $onboarding = app(StoreOnboardingService::class);
+        $result = $onboarding->registerMerchant([
+            'name' => 'Resilient Owner',
+            'email' => 'resilient@example.com',
+            'phone' => '01744559988',
+            'store_name' => 'Resilient Store',
+            'password' => 'password123',
+        ]);
+
+        $tenant = $result['tenant'];
+        $tenant->update([
+            'tracking_config' => [
+                'meta_pixel_id' => '111222333',
+                'meta_capi_token' => 'meta-token',
+                'tiktok_pixel_id' => 'TT999',
+                'tiktok_access_token' => 'tt-token',
+                'ga4_measurement_id' => 'G-123456',
+                'ga4_api_secret' => 'ga-secret',
+            ],
+            'sms_config' => [
+                'provider' => 'bulksmsbd',
+                'api_key' => 'sms-key',
+                'sender_id' => '88096',
+                'auto_confirm_sms' => true,
+            ],
+        ]);
+
+        app()->instance('current_tenant', $tenant);
+
+        $order = app(OrderService::class)->placeOrder($tenant, [
+            'funnel_page_id' => $result['funnel']->id,
+            'product_id' => $result['product']->id,
+            'bundle_index' => 0,
+            'customer_name' => 'Resilient Buyer',
+            'customer_phone' => '01711009988',
+            'customer_address' => 'Dhaka',
+            'delivery_zone' => 'inside_dhaka',
+        ], 'sess-resilient');
+
+        Http::fake(function () {
+            throw new \RuntimeException('Simulated network timeout');
+        });
+
+        (new SendMetaCapiPurchaseJob($order->id, 'evt-1'))->handle();
+        (new SendTikTokEventsJob($order->id, 'evt-2'))->handle();
+        (new SendGa4MeasurementJob($order->id, 'evt-3'))->handle();
+        app(SmsGatewayService::class)->sendOrderConfirmation($tenant->fresh(), $order);
+
+        $this->assertTrue(true);
     }
 }

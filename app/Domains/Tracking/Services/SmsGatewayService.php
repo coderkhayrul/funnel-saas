@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Tenant;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class SmsGatewayService
 {
@@ -59,23 +60,42 @@ class SmsGatewayService
             return;
         }
 
-        if ($provider === 'bulksmsbd') {
-            Http::timeout(10)->get('http://bulksmsbd.net/api/smsapi', [
-                'api_key' => $apiKey,
-                'type' => 'text',
-                'number' => $phone,
-                'senderid' => $senderId,
-                'message' => $message,
-            ]);
+        try {
+            if ($provider === 'bulksmsbd') {
+                $response = Http::timeout(10)->get('http://bulksmsbd.net/api/smsapi', [
+                    'api_key' => $apiKey,
+                    'type' => 'text',
+                    'number' => $phone,
+                    'senderid' => $senderId,
+                    'message' => $message,
+                ]);
 
-            return;
-        }
+                if ($response->failed()) {
+                    Log::warning('BulkSMSBD dispatch failed', [
+                        'status' => $response->status(),
+                    ]);
+                }
 
-        if ($provider === 'greenweb') {
-            Http::timeout(10)->asForm()->post('http://api.greenweb.com.bd/api.php', [
-                'token' => $apiKey,
-                'to' => $phone,
-                'message' => $message,
+                return;
+            }
+
+            if ($provider === 'greenweb') {
+                $response = Http::timeout(10)->asForm()->post('http://api.greenweb.com.bd/api.php', [
+                    'token' => $apiKey,
+                    'to' => $phone,
+                    'message' => $message,
+                ]);
+
+                if ($response->failed()) {
+                    Log::warning('GreenWeb SMS dispatch failed', [
+                        'status' => $response->status(),
+                    ]);
+                }
+            }
+        } catch (Throwable $exception) {
+            Log::warning('SMS gateway request exception', [
+                'provider' => $provider,
+                'message' => $exception->getMessage(),
             ]);
         }
     }

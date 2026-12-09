@@ -7,6 +7,8 @@ use App\Models\Tenant;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class SendGa4MeasurementJob implements ShouldQueue
 {
@@ -34,21 +36,35 @@ class SendGa4MeasurementJob implements ShouldQueue
             return;
         }
 
-        Http::timeout(10)->post(
-            "https://www.google-analytics.com/mp/collect?measurement_id={$measurementId}&api_secret={$apiSecret}",
-            [
-                'client_id' => (string) ($order->tenant_id . '.' . $order->id),
-                'events' => [[
-                    'name' => 'purchase',
-                    'params' => [
-                        'transaction_id' => $order->invoice_no,
-                        'currency' => 'BDT',
-                        'value' => (float) $order->total_amount,
-                        'shipping' => (float) $order->delivery_charge,
-                        'event_id' => $this->eventId,
-                    ],
-                ]],
-            ]
-        );
+        try {
+            $response = Http::timeout(10)->post(
+                "https://www.google-analytics.com/mp/collect?measurement_id={$measurementId}&api_secret={$apiSecret}",
+                [
+                    'client_id' => (string) ($order->tenant_id . '.' . $order->id),
+                    'events' => [[
+                        'name' => 'purchase',
+                        'params' => [
+                            'transaction_id' => $order->invoice_no,
+                            'currency' => 'BDT',
+                            'value' => (float) $order->total_amount,
+                            'shipping' => (float) $order->delivery_charge,
+                            'event_id' => $this->eventId,
+                        ],
+                    ]],
+                ]
+            );
+
+            if ($response->failed()) {
+                Log::warning('GA4 Measurement Protocol request failed', [
+                    'order_id' => $this->orderId,
+                    'status' => $response->status(),
+                ]);
+            }
+        } catch (Throwable $exception) {
+            Log::warning('GA4 Measurement Protocol request exception', [
+                'order_id' => $this->orderId,
+                'message' => $exception->getMessage(),
+            ]);
+        }
     }
 }
