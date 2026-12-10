@@ -249,8 +249,10 @@ class FunnelBuilder extends Component
     public function availableBlockTypes(): array
     {
         return [
+            'announcement_strip' => 'Top Announcement Bar',
             'hero_split' => 'Hero Split Banner',
             'hero_video' => 'Hero Video Showcase',
+            'trust_badges' => 'Trust Badges Strip',
             'before_after' => 'Before / After Comparison',
             'benefits_grid' => 'Benefits Grid',
             'ingredients_grid' => 'Ingredients / Specs Grid',
@@ -260,6 +262,7 @@ class FunnelBuilder extends Component
             'review_gallery' => 'Customer Reviews',
             'faq_accordion' => 'FAQ Accordion',
             'one_step_checkout' => 'One-Step Checkout',
+            'sticky_mobile_cta' => 'Sticky Mobile Bottom CTA',
         ];
     }
 
@@ -271,6 +274,28 @@ class FunnelBuilder extends Component
         $id = 'blk-' . Str::lower(Str::random(6));
 
         return match ($type) {
+            'announcement_strip' => [
+                'id' => $id,
+                'type' => 'announcement_strip',
+                'badge' => 'স্পেশাল অফার',
+                'text' => '২ পিস কম্বো অর্ডারে সারা দেশে ফ্রি হোম ডেলিভারি!',
+            ],
+            'trust_badges' => [
+                'id' => $id,
+                'type' => 'trust_badges',
+                'items' => [
+                    ['icon' => 'bi-cash-coin', 'title' => 'ক্যাশ-অন-ডেলিভারি', 'desc' => 'পণ্য হাতে পেয়ে মূল্য পরিশোধ'],
+                    ['icon' => 'bi-truck', 'title' => 'দ্রুত হোম ডেলিভারি', 'desc' => 'সারা দেশে ২৪-৭২ ঘন্টায়'],
+                    ['icon' => 'bi-patch-check-fill', 'title' => 'অরিজিনাল গ্যারান্টি', 'desc' => 'চেক করে রিসিভ করার সুযোগ'],
+                    ['icon' => 'bi-arrow-repeat', 'title' => 'সহজ রিটার্ন', 'desc' => '৭ দিনের এক্সচেঞ্জ সুবিধা'],
+                ],
+            ],
+            'sticky_mobile_cta' => [
+                'id' => $id,
+                'type' => 'sticky_mobile_cta',
+                'label' => 'স্পেশাল অফার',
+                'cta_text' => 'অর্ডার করুন',
+            ],
             'hero_video' => [
                 'id' => $id,
                 'type' => 'hero_video',

@@ -21,12 +21,13 @@ use App\Http\Controllers\Dashboard\StaffController;
 use App\Http\Controllers\Dashboard\TemplateController;
 use App\Http\Controllers\Dashboard\WalletController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PublicTemplatePreviewController;
 use App\Http\Controllers\StorefrontController;
 use App\Livewire\Dashboard\FunnelBuilder;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/templates/{funnelTemplate:slug}/preview', [HomeController::class, 'previewTemplate'])->name('templates.preview');
+Route::get('/templates/{funnelTemplate:slug}/preview', [PublicTemplatePreviewController::class, 'show'])->name('templates.preview');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth')->name('login.attempt');

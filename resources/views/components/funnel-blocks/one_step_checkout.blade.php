@@ -5,9 +5,11 @@
     'bundles' => [],
     'isDigital' => false,
     'preview' => false,
+    'isPreview' => false,
 ])
 
 @php
+    $previewMode = (bool) ($preview || $isPreview);
     $normalizedBundles = !empty($bundles)
         ? array_values($bundles)
         : [[
@@ -26,7 +28,7 @@
          style="background-color: var(--tpl-bg, #f8fafc);"
          x-data="{
              isDigital: @js((bool) $isDigital),
-             preview: @js((bool) $preview),
+             preview: @js($previewMode),
              bundles: @js($normalizedBundles),
              selectedIndex: 0,
              deliveryZone: 'inside_dhaka',
@@ -107,9 +109,9 @@
                 <div class="card border-0 shadow-lg overflow-hidden">
                     <div class="card-body p-4 p-lg-5">
                         <form method="POST"
-                              action="{{ $preview ? '#' : (Route::has('storefront.checkout') ? route('storefront.checkout') : url('/checkout')) }}"
-                              @submit="if (preview) { $event.preventDefault(); orderMessage = 'প্রিভিউ মোড: লাইভ স্টোরফ্রন্টে এখান থেকে অর্ডার সাবমিট হবে।'; } else { window.syncCsrfTokenInputs && window.syncCsrfTokenInputs(); }">
-                            <input type="hidden" name="_token" value="{{ $preview ? '' : '__CSRF_TOKEN__' }}" data-csrf-sync>
+                              action="{{ $previewMode ? '#' : (Route::has('storefront.checkout') ? route('storefront.checkout') : url('/checkout')) }}"
+                              @submit="if (preview) { $event.preventDefault(); orderMessage = 'ডেমো অর্ডার প্রিভিউ: ' + (activeBundle?.label || 'প্যাক') + ([selectedSize, selectedColor].filter(Boolean).length ? ' (' + [selectedSize, selectedColor].filter(Boolean).join(' / ') + ')' : '') + ' — মোট ৳' + totalAmount.toLocaleString() + ' (লাইভ স্টোরে এখান থেকেই অর্ডার সেভ হবে!)'; } else { window.syncCsrfTokenInputs && window.syncCsrfTokenInputs(); }">
+                            <input type="hidden" name="_token" value="{{ $previewMode ? '' : '__CSRF_TOKEN__' }}" data-csrf-sync>
                             <input type="hidden" name="funnel_page_id" value="{{ $funnel?->id }}">
                             <input type="hidden" name="product_id" value="{{ $product?->id }}">
                             <input type="hidden" name="bundle_index" :value="selectedIndex">
@@ -127,8 +129,8 @@
 
                                         <div class="d-flex flex-column gap-2">
                                             <template x-for="(bundle, idx) in bundles" :key="idx">
-                                                <label class="border rounded-3 p-3 d-flex align-items-center justify-content-between gap-2 cursor-pointer"
-                                                       :class="selectedIndex === idx ? 'border-primary bg-primary-subtle' : 'bg-white'">
+                                                <label class="bundle-card border rounded-3 p-3 d-flex align-items-center justify-content-between gap-2 cursor-pointer"
+                                                       :class="selectedIndex === idx ? 'border-primary bg-primary-subtle shadow-sm' : 'bg-white'">
                                                     <div class="d-flex align-items-center gap-2">
                                                         <input type="radio" class="form-check-input mt-0" name="bundle_choice" :value="idx" x-model.number="selectedIndex">
                                                         <div>
@@ -257,10 +259,16 @@
                                         </div>
 
                                         <div class="d-flex flex-column gap-2">
-                                            <div x-show="orderMessage" x-cloak class="alert alert-info small py-2 mb-1" x-text="orderMessage"></div>
+                                            <div x-show="orderMessage"
+                                                 x-cloak
+                                                 class="alert alert-success border-success-subtle shadow-sm small py-2 px-3 mb-1 d-flex align-items-start gap-2"
+                                                 role="status">
+                                                <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                                                <span x-text="orderMessage"></span>
+                                            </div>
 
                                             <button type="submit"
-                                                    class="btn btn-lg w-100 fw-bold py-3 border-0 shadow-sm d-flex align-items-center justify-content-center gap-2"
+                                                    class="btn btn-lg w-100 fw-bold py-3 border-0 shadow-sm btn-cta-pulse d-flex align-items-center justify-content-center gap-2"
                                                     style="background-color: var(--tpl-primary, #4f46e5); color: #ffffff;">
                                                 <i class="bi bi-check-circle-fill"></i>
                                                 <span x-text="(@js($block['cta_text'] ?? 'অর্ডার কনফার্ম করুন')) + ' — ৳' + totalAmount.toLocaleString()"></span>

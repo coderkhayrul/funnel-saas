@@ -23,6 +23,7 @@ class RegisterMerchantRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['required', 'string', 'max:32', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/', 'unique:users,phone'],
             'store_name' => ['required', 'string', 'max:120'],
+            'template' => ['nullable', 'string', 'max:100'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
     }

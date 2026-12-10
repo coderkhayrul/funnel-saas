@@ -2,9 +2,11 @@
 
 namespace App\Domains\Tenant\Services;
 
+use App\Domains\Funnel\Services\FunnelService;
 use App\Domains\Tenant\Middleware\IdentifyTenant;
 use App\Domains\Wallet\Services\WalletService;
 use App\Models\FunnelPage;
+use App\Models\FunnelTemplate;
 use App\Models\Product;
 use App\Models\Tenant;
 use App\Models\User;
@@ -37,7 +39,8 @@ class StoreOnboardingService
     ];
 
     public function __construct(
-        protected WalletService $walletService
+        protected WalletService $walletService,
+        protected FunnelService $funnelService
     ) {}
 
     /**
@@ -85,52 +88,62 @@ class StoreOnboardingService
                 'weight_grams' => 300,
             ]);
 
-            $funnel = FunnelPage::forceCreate([
-                'tenant_id' => $tenant->id,
-                'product_id' => $product->id,
-                'title' => $tenant->store_name . ' — স্পেশাল অফার',
-                'slug' => 'starter-offer',
-                'blocks' => [
-                    [
-                        'id' => 'blk-hero-starter',
-                        'type' => 'hero_split',
-                        'variant' => 'light',
-                        'badge' => 'সীমিত সময়ের অফার',
-                        'heading' => $product->name . ' — আজই অর্ডার করুন',
-                        'subheading' => 'সারাদেশে দ্রুত ক্যাশ-অন-ডেলিভারি সুবিধা।',
-                        'price_text' => '৳৯৯০',
-                        'cta_text' => 'অর্ডার করতে চাই',
-                        'highlights' => [
-                            '১০০% অরিজিনাল প্রোডাক্ট গ্যারান্টি',
-                            'সারা বাংলাদেশে হোম ডেলিভারি',
-                            'পণ্য হাতে পেয়ে টাকা পরিশোধের সুবিধা',
+            $selectedTemplate = ! empty($data['template'])
+                ? FunnelTemplate::query()->where('slug', trim((string) $data['template']))->where('is_active', true)->first()
+                : null;
+
+            if ($selectedTemplate) {
+                $funnel = $this->funnelService->cloneFromTemplate($tenant, $selectedTemplate, $product);
+                $funnel->is_published = true;
+                $funnel->save();
+            } else {
+                $funnel = FunnelPage::forceCreate([
+                    'tenant_id' => $tenant->id,
+                    'product_id' => $product->id,
+                    'title' => $tenant->store_name . ' — স্পেশাল অফার',
+                    'slug' => 'starter-offer',
+                    'blocks' => [
+                        [
+                            'id' => 'blk-hero-starter',
+                            'type' => 'hero_split',
+                            'variant' => 'light',
+                            'badge' => 'সীমিত সময়ের অফার',
+                            'heading' => $product->name . ' — আজই অর্ডার করুন',
+                            'subheading' => 'সারাদেশে দ্রুত ক্যাশ-অন-ডেলিভারি সুবিধা।',
+                            'price_text' => '৳৯৯০',
+                            'cta_text' => 'অর্ডার করতে চাই',
+                            'highlights' => [
+                                '১০০% অরিজিনাল প্রোডাক্ট গ্যারান্টি',
+                                'সারা বাংলাদেশে হোম ডেলিভারি',
+                                'পণ্য হাতে পেয়ে টাকা পরিশোধের সুবিধা',
+                            ],
+                        ],
+                        [
+                            'id' => 'blk-benefits-starter',
+                            'type' => 'benefits_grid',
+                            'title' => 'কেন আমাদের থেকে নিবেন?',
+                            'items' => [
+                                ['icon' => 'bi-patch-check-fill', 'title' => '১০০% অরিজিনাল প্রোডাক্ট', 'desc' => 'সেরা মানের নিশ্চয়তা'],
+                                ['icon' => 'bi-truck', 'title' => 'দ্রুত হোম ডেলিভারি', 'desc' => 'সারা বাংলাদেশে ক্যাশ-অন-ডেলিভারি'],
+                                ['icon' => 'bi-shield-check', 'title' => 'সহজ রিটার্ন সুবিধা', 'desc' => 'পণ্য দেখে রিসিভ করার সুযোগ'],
+                            ],
+                        ],
+                        [
+                            'id' => 'blk-checkout-starter',
+                            'type' => 'one_step_checkout',
+                            'title' => 'অর্ডার কনফার্ম করতে ফর্ম পূরণ করুন',
+                            'cta_text' => 'অর্ডার কনফার্ম করুন',
+                            'inside_dhaka_fee' => 60,
+                            'outside_dhaka_fee' => 120,
                         ],
                     ],
-                    [
-                        'id' => 'blk-benefits-starter',
-                        'type' => 'benefits_grid',
-                        'title' => 'কেন আমাদের থেকে নিবেন?',
-                        'items' => [
-                            ['icon' => 'bi-patch-check-fill', 'title' => '১০০% অরিজিনাল প্রোডাক্ট', 'desc' => 'সেরা মানের নিশ্চয়তা'],
-                            ['icon' => 'bi-truck', 'title' => 'দ্রুত হোম ডেলিভারি', 'desc' => 'সারা বাংলাদেশে ক্যাশ-অন-ডেলিভারি'],
-                            ['icon' => 'bi-shield-check', 'title' => 'সহজ রিটার্ন সুবিধা', 'desc' => 'পণ্য দেখে রিসিভ করার সুযোগ'],
-                        ],
+                    'bundle_offers' => [
+                        ['qty' => 1, 'label' => '১ পিস রেগুলার প্যাক', 'price' => 990, 'free_delivery' => false],
+                        ['qty' => 2, 'label' => '২ পিস কম্বো (ফ্রি ডেলিভারি)', 'price' => 1850, 'free_delivery' => true],
                     ],
-                    [
-                        'id' => 'blk-checkout-starter',
-                        'type' => 'one_step_checkout',
-                        'title' => 'অর্ডার কনফার্ম করতে ফর্ম পূরণ করুন',
-                        'cta_text' => 'অর্ডার কনফার্ম করুন',
-                        'inside_dhaka_fee' => 60,
-                        'outside_dhaka_fee' => 120,
-                    ],
-                ],
-                'bundle_offers' => [
-                    ['qty' => 1, 'label' => '১ পিস রেগুলার প্যাক', 'price' => 990, 'free_delivery' => false],
-                    ['qty' => 2, 'label' => '২ পিস কম্বো (ফ্রি ডেলিভারি)', 'price' => 1850, 'free_delivery' => true],
-                ],
-                'is_published' => true,
-            ]);
+                    'is_published' => true,
+                ]);
+            }
 
             return [
                 'user' => $user,

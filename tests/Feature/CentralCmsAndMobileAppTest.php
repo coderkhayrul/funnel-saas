@@ -33,12 +33,42 @@ class CentralCmsAndMobileAppTest extends TestCase
         $response->assertSee('manifest.json');
         $response->assertSee('mobile-app-bar');
         $response->assertSee('whatsapp-fab');
-        $response->assertSee('images/demo/tpl-panjabi.png');
-        $response->assertSee('centralTemplatePreviewModal');
+        $response->assertSee('images/demo/templates/panjabi-royal-hero.png');
+        $response->assertSee('/templates/panjabi-royal/preview');
 
-        $this->get('http://funnel-saas.test/templates/panjabi-royal/preview')
-            ->assertOk()
-            ->assertSee('images/demo/tpl-panjabi.png');
+        $preview = $this->get('http://funnel-saas.test/templates/panjabi-royal/preview');
+        $preview->assertOk();
+        $preview->assertDontSee('data-livewire');
+        $preview->assertSee('হোমপেজে ফিরুন');
+        $preview->assertSee('Mobile Frame (390px)');
+        $preview->assertSee('/register?template=panjabi-royal');
+        $preview->assertSee('images/demo/templates/panjabi-royal-hero.png');
+        $preview->assertSee('images/demo/avatars/customer-');
+    }
+
+    public function test_registering_with_template_parameter_clones_chosen_template_as_starter_funnel(): void
+    {
+        config(['app.central_domain' => 'funnel-saas.test']);
+        $this->seed(FunnelTemplateSeeder::class);
+
+        $this->post('http://funnel-saas.test/register', [
+            'name' => 'Attar Merchant',
+            'email' => 'attar-owner@example.com',
+            'phone' => '01788776655',
+            'store_name' => 'Royal Oud Shop',
+            'template' => 'royal-attar-perfume',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect();
+
+        $tenant = \App\Models\Tenant::where('subdomain', 'royal-oud-shop')->firstOrFail();
+        $funnel = \App\Models\FunnelPage::withoutGlobalScope('tenant')
+            ->where('tenant_id', $tenant->id)
+            ->firstOrFail();
+
+        $this->assertTrue((bool) $funnel->is_published);
+        $this->assertSame('royal-attar-perfume', $funnel->template?->slug);
+        $this->assertNotNull($funnel->funnel_template_id);
     }
 
     public function test_super_admin_cms_updates_reflect_immediately_on_central_homepage(): void

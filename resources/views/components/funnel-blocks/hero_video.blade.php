@@ -97,7 +97,7 @@
                     </div>
 
                     <a href="#checkout-section"
-                       class="btn btn-lg w-100 fw-bold border-0 d-flex align-items-center justify-content-center gap-2"
+                       class="btn btn-lg w-100 fw-bold border-0 btn-cta-pulse d-flex align-items-center justify-content-center gap-2"
                        style="background-color: var(--tpl-primary, #0ea5e9); color: #ffffff;">
                         <i class="bi bi-bag-check-fill"></i>
                         <span>{{ $block['cta_text'] ?? 'অর্ডার করুন' }}</span>

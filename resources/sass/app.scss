@@ -125,6 +125,102 @@ body {
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
 }
 
+// GPU-Accelerated Storefront & Central Animations
+@keyframes floatHero {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
+    }
+    50% {
+        transform: translate3d(0, -10px, 0);
+    }
+}
+
+@keyframes ctaSoftPulse {
+    0%, 100% {
+        box-shadow: 0 8px 22px rgba(79, 70, 229, 0.28);
+    }
+    50% {
+        box-shadow: 0 12px 28px rgba(79, 70, 229, 0.45);
+    }
+}
+
+@keyframes ctaSheen {
+    0% {
+        transform: translate3d(-120%, 0, 0) skewX(-22deg);
+    }
+    45%, 100% {
+        transform: translate3d(240%, 0, 0) skewX(-22deg);
+    }
+}
+
+.animate-float {
+    animation: floatHero 4.6s ease-in-out infinite;
+    will-change: transform;
+}
+
+.btn-cta-pulse {
+    position: relative;
+    overflow: hidden;
+    animation: ctaSoftPulse 2.6s ease-in-out infinite;
+    transition: transform 0.16s ease;
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 45%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+        animation: ctaSheen 3.8s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    &:active {
+        transform: scale(0.97);
+    }
+}
+
+.bundle-card {
+    transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.16s ease;
+    will-change: transform;
+
+    &:hover {
+        transform: translate3d(0, -2px, 0);
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    &:active {
+        transform: scale(0.985);
+    }
+}
+
+.js-animate-ready [data-animate="fade-up"] {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+
+    &.is-visible {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-float,
+    .btn-cta-pulse,
+    .btn-cta-pulse::after {
+        animation: none !important;
+    }
+
+    .js-animate-ready [data-animate="fade-up"] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
 [x-cloak] {
     display: none !important;
 }

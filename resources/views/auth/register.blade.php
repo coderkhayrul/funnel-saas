@@ -50,6 +50,17 @@
 
                             <form method="POST" action="{{ route('register.store') }}" class="d-flex flex-column gap-3">
                                 @csrf
+                                <input type="hidden" name="template" value="{{ old('template', request('template')) }}">
+
+                                @if(old('template', request('template')))
+                                    <div class="alert alert-primary py-2 px-3 small mb-0 d-flex align-items-center justify-content-between gap-2">
+                                        <span class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-palette2"></i>
+                                            <span>নির্বাচিত টেমপ্লেট: <strong>{{ old('template', request('template')) }}</strong></span>
+                                        </span>
+                                        <span class="badge bg-primary">অটো-ইম্পোর্ট হবে</span>
+                                    </div>
+                                @endif
 
                                 <div class="row g-3">
                                     <div class="col-12 col-md-6">

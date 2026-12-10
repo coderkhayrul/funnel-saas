@@ -12,38 +12,175 @@ class FunnelTemplateSeeder extends Seeder
      */
     public function run(): void
     {
-        $demoImages = [
-            'panjabi-royal' => 'images/demo/tpl-panjabi.png',
-            'intelligence-book-combo' => 'images/demo/tpl-book.png',
-            'portable-speaker-pro' => 'images/demo/tpl-speaker.png',
-            'royal-attar-perfume' => 'images/demo/tpl-attar.png',
-            'food-safety-cover' => 'images/demo/tpl-food-cover.png',
-            'iron-dish-rack' => 'images/demo/tpl-dish-rack.png',
-            'luxury-leather-belt' => 'images/demo/tpl-belt.png',
-            'digital-bundle-pro' => 'images/demo/tpl-digital.png',
-            'herbal-sugar-infusion' => 'images/demo/tpl-sugar-tea.png',
-            'smart-scalp-massager' => 'images/demo/tpl-scalp-massager.png',
-            'stress-relief-oil' => 'images/demo/tpl-stress-oil.png',
-            'organic-honey-combo' => 'images/demo/tpl-honey.png',
-            'posture-corrector-belt' => 'images/demo/tpl-posture.png',
-            'solar-motion-light' => 'images/demo/tpl-solar-light.png',
-            'herbal-hair-serum' => 'images/demo/tpl-hair-serum.png',
-        ];
-
-        foreach ($this->templates() as $template) {
-            $demoImage = $demoImages[$template['slug']] ?? null;
-            if ($demoImage) {
-                $template['preview_image'] = $demoImage;
-                if (isset($template['default_blocks'][0]) && is_array($template['default_blocks'][0])) {
-                    $template['default_blocks'][0]['demo_image'] = $demoImage;
-                }
-            }
+        foreach ($this->templates() as $index => $template) {
+            $template = $this->enrichTemplate($template, $index);
 
             FunnelTemplate::query()->updateOrCreate(
                 ['slug' => $template['slug']],
                 $template
             );
         }
+    }
+
+    /**
+     * Ensure every template ships with complete high-converting blocks, local niche
+     * demo hero/showcase images, avatars, trust badges, FAQ, and sticky mobile CTA.
+     *
+     * @param  array<string, mixed>  $template
+     * @return array<string, mixed>
+     */
+    protected function enrichTemplate(array $template, int $index): array
+    {
+        $slug = (string) $template['slug'];
+        $heroImage = "images/demo/templates/{$slug}-hero.png";
+        $showcaseImage = "images/demo/templates/{$slug}-showcase.png";
+        $isDigital = (bool) ($template['is_digital'] ?? false);
+
+        $template['preview_image'] = $heroImage;
+
+        $blocks = array_values($template['default_blocks'] ?? []);
+        $types = collect($blocks)->pluck('type')->all();
+
+        $heroPrice = '৳৯৯০';
+        if (isset($blocks[0]['price_text'])) {
+            $heroPrice = (string) $blocks[0]['price_text'];
+        } elseif (! empty($template['default_bundles'][0]['price'])) {
+            $heroPrice = '৳' . number_format((float) $template['default_bundles'][0]['price'], 0);
+        }
+
+        // Attach hero image & showcase image to primary hero and showcase blocks
+        $showcaseAttached = false;
+        foreach ($blocks as &$block) {
+            if (in_array($block['type'] ?? '', ['hero_split', 'hero_video'], true)) {
+                $block['demo_image'] = $heroImage;
+            }
+            if (! $showcaseAttached && in_array($block['type'] ?? '', ['before_after', 'benefits_grid', 'ingredients_grid'], true)) {
+                $block['showcase_image'] = $showcaseImage;
+                $showcaseAttached = true;
+            }
+            if (($block['type'] ?? '') === 'review_gallery' && ! empty($block['reviews'])) {
+                foreach ($block['reviews'] as $rIdx => &$review) {
+                    $avatarNum = (($index + $rIdx) % 6) + 1;
+                    $review['avatar'] = "images/demo/avatars/customer-{$avatarNum}.png";
+                }
+                unset($review);
+            }
+        }
+        unset($block);
+
+        // 1. Prepend Announcement Strip if missing
+        if (! in_array('announcement_strip', $types, true)) {
+            array_unshift($blocks, [
+                'id' => "blk-ann-{$slug}",
+                'type' => 'announcement_strip',
+                'badge' => $isDigital ? 'ইনস্ট্যান্ট অ্যাক্সেস' : 'স্পেশাল অফার',
+                'text' => $isDigital
+                    ? 'পেমেন্ট কনফার্ম হলেই সাথে সাথে গুগল ড্রাইভ / ডাউনলোড অ্যাক্সেস পাবেন!'
+                    : 'সীমিত সময়ের অফার: কম্বো প্যাকে সারা দেশে ফ্রি হোম ডেলিভারি সুবিধা!',
+            ]);
+        }
+
+        // 2. Insert Trust Badges Strip immediately after Hero block if missing
+        if (! in_array('trust_badges', $types, true)) {
+            $trustBlock = [
+                'id' => "blk-trust-{$slug}",
+                'type' => 'trust_badges',
+                'items' => $isDigital
+                    ? [
+                        ['icon' => 'bi-cloud-arrow-down-fill', 'title' => 'ইনস্ট্যান্ট ডেলিভারি', 'desc' => 'কোনো কুরিয়ার চার্জ নেই'],
+                        ['icon' => 'bi-infinity', 'title' => 'লাইফটাইম অ্যাক্সেস', 'desc' => 'যেকোনো ডিভাইস থেকে'],
+                        ['icon' => 'bi-shield-check', 'title' => '১০০% ভেরিফায়েড ফাইল', 'desc' => 'সহজ বাংলা গাইডলাইনসহ'],
+                        ['icon' => 'bi-headset', 'title' => 'ডেডিকেটেড সাপোর্ট', 'desc' => 'যেকোনো সমস্যায় হেল্প'],
+                    ]
+                    : [
+                        ['icon' => 'bi-cash-coin', 'title' => 'ক্যাশ-অন-ডেলিভারি', 'desc' => 'অগ্রিম ১ টাকাও লাগবে না'],
+                        ['icon' => 'bi-truck', 'title' => 'সারা দেশে ডেলিভারি', 'desc' => 'ঢাকা ২৪ ঘন্টা, বাইরে ২-৩ দিন'],
+                        ['icon' => 'bi-patch-check-fill', 'title' => '১০০% অরিজিনাল পণ্য', 'desc' => 'খুলে দেখে রিসিভ করুন'],
+                        ['icon' => 'bi-arrow-repeat', 'title' => '৭ দিনে এক্সচেঞ্জ', 'desc' => 'কোনো সমস্যায় দ্রুত সমাধান'],
+                    ],
+            ];
+
+            $heroPos = collect($blocks)->search(fn (array $b): bool => in_array($b['type'] ?? '', ['hero_split', 'hero_video'], true));
+            $insertAt = $heroPos !== false ? ((int) $heroPos + 1) : 1;
+            array_splice($blocks, $insertAt, 0, [$trustBlock]);
+        }
+
+        // Ensure showcase visual appears even if template lacked before_after/benefits/ingredients
+        if (! $showcaseAttached) {
+            $checkoutPos = collect($blocks)->search(fn (array $b): bool => ($b['type'] ?? '') === 'one_step_checkout');
+            $fallbackBenefits = [
+                'id' => "blk-showcase-{$slug}",
+                'type' => 'benefits_grid',
+                'title' => 'কেন আমাদের এই প্রোডাক্টটি সেরা?',
+                'subtitle' => 'প্রিমিয়াম মান ও ক্রেতাদের আস্থার প্রতীক',
+                'showcase_image' => $showcaseImage,
+                'items' => [
+                    ['icon' => 'bi-gem', 'title' => 'যাচাইকৃত প্রিমিয়াম মান', 'desc' => 'প্রতিটি পণ্য কোয়ালিটি চেক করে ডেলিভারি দেওয়া হয়।'],
+                    ['icon' => 'bi-shield-check', 'title' => 'নিরাপদ ক্যাশ-অন-ডেলিভারি', 'desc' => 'ডেলিভারি ম্যানের সামনে পণ্য দেখে টাকা পরিশোধ করুন।'],
+                    ['icon' => 'bi-lightning-fill', 'title' => 'দ্রুততম হোম ডেলিভারি', 'desc' => 'অর্ডার কনফার্মের পর দ্রুত পার্সেল পাঠানো হয়।'],
+                ],
+            ];
+            array_splice($blocks, $checkoutPos !== false ? (int) $checkoutPos : count($blocks), 0, [$fallbackBenefits]);
+        }
+
+        // 3. Guarantee Review Gallery before Checkout if missing
+        $types = collect($blocks)->pluck('type')->all();
+        if (! in_array('review_gallery', $types, true)) {
+            $checkoutPos = collect($blocks)->search(fn (array $b): bool => ($b['type'] ?? '') === 'one_step_checkout');
+            $a1 = (($index) % 6) + 1;
+            $a2 = (($index + 1) % 6) + 1;
+            $a3 = (($index + 2) % 6) + 1;
+            $reviewsBlock = [
+                'id' => "blk-reviews-{$slug}",
+                'type' => 'review_gallery',
+                'title' => 'ভেরিফায়েড ক্রেতাদের রিভিউ',
+                'subtitle' => 'ইতিমধ্যে হাজারো ক্রেতা সন্তুষ্ট হয়েছেন',
+                'reviews' => [
+                    ['name' => 'তানভীর আহমেদ', 'city' => 'মিরপুর, ঢাকা', 'avatar' => "images/demo/avatars/customer-{$a1}.png", 'rating' => 5, 'comment' => 'ছবিতে যেমন দেখেছি, হাতে পেয়ে তার চেয়েও ভালো মান পেয়েছি। খুব দ্রুত ডেলিভারি হয়েছে।'],
+                    ['name' => 'নুসরাত জাহান', 'city' => 'চট্টগ্রাম', 'avatar' => "images/demo/avatars/customer-{$a2}.png", 'rating' => 5, 'comment' => 'কম্বো অফারে ফ্রি ডেলিভারি পেয়ে দারুণ লেগেছে। পরিবারের সবাই পছন্দ করেছে।'],
+                    ['name' => 'রাকিবুল হাসান', 'city' => 'সিলেট', 'avatar' => "images/demo/avatars/customer-{$a3}.png", 'rating' => 5, 'comment' => 'কোনো অগ্রিম টাকা ছাড়াই পণ্য হাতে পেয়ে মূল্য পরিশোধ করেছি। ১০/১০ সার্ভিস।'],
+                ],
+            ];
+            array_splice($blocks, $checkoutPos !== false ? (int) $checkoutPos : count($blocks), 0, [$reviewsBlock]);
+        }
+
+        // 4. Guarantee FAQ Accordion before Checkout if missing
+        $types = collect($blocks)->pluck('type')->all();
+        if (! in_array('faq_accordion', $types, true)) {
+            $checkoutPos = collect($blocks)->search(fn (array $b): bool => ($b['type'] ?? '') === 'one_step_checkout');
+            $faqBlock = [
+                'id' => "blk-faq-{$slug}",
+                'type' => 'faq_accordion',
+                'title' => 'সাধারণ প্রশ্ন ও উত্তর (FAQ)',
+                'items' => $isDigital
+                    ? [
+                        ['q' => 'অর্ডার করার কতক্ষণ পর ফাইল পাব?', 'a' => 'অর্ডার কনফার্ম করার সাথে সাথেই আপনার ফোন ও ইমেইলে ডাউনলোড লিংক চলে যাবে।'],
+                        ['q' => 'মোবাইল ও কম্পিউটার উভয় জায়গায় কি চলবে?', 'a' => 'হ্যাঁ, সব ফাইল মোবাইল, ট্যাব এবং পিসি—সব ডিভাইসেই ব্যবহার করা যাবে।'],
+                    ]
+                    : [
+                        ['q' => 'ডেলিভারি হতে কতদিন সময় লাগে?', 'a' => 'ঢাকার ভেতরে ২৪-৪৮ ঘন্টা এবং ঢাকার বাইরে সারা বাংলাদেশে ২-৩ দিনের মধ্যে হোম ডেলিভারি পাবেন।'],
+                        ['q' => 'পণ্য হাতে পেয়ে দেখে টাকা দেওয়া যাবে?', 'a' => 'জ্বী, সম্পূর্ণ ক্যাশ-অন-ডেলিভারি সুবিধা রয়েছে। অগ্রিম কোনো টাকা দিতে হবে না।'],
+                        ['q' => 'কোনো সমস্যা হলে রিটার্ন বা এক্সচেঞ্জ করা যাবে?', 'a' => 'হ্যাঁ, ৭ দিনের মধ্যে কোনো সমস্যা থাকলে ঝামেলাহীন এক্সচেঞ্জ বা রিটার্ন সুবিধা পাবেন।'],
+                    ],
+            ];
+            array_splice($blocks, $checkoutPos !== false ? (int) $checkoutPos : count($blocks), 0, [$faqBlock]);
+        }
+
+        // 5. Append Sticky Mobile Bottom Order CTA Bar if missing
+        $types = collect($blocks)->pluck('type')->all();
+        if (! in_array('sticky_mobile_cta', $types, true)) {
+            $blocks[] = [
+                'id' => "blk-sticky-{$slug}",
+                'type' => 'sticky_mobile_cta',
+                'label' => 'অফার মূল্য',
+                'price_text' => $heroPrice,
+                'cta_text' => 'অর্ডার করুন',
+            ];
+        }
+
+        $template['default_blocks'] = array_values($blocks);
+
+        return $template;
     }
 
     /**

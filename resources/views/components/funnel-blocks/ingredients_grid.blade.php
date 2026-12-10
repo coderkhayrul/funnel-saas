@@ -13,6 +13,19 @@
             </div>
         </div>
 
+        @if(!empty($block['showcase_image']))
+            <div class="row justify-content-center mb-4">
+                <div class="col-12 col-lg-10">
+                    <div class="rounded-4 overflow-hidden shadow-sm border bg-white p-2">
+                        <img src="{{ asset($block['showcase_image']) }}"
+                             alt="{{ $block['title'] ?? 'Product Details Showcase' }}"
+                             class="img-fluid rounded-3 w-100 object-fit-cover"
+                             style="max-height: 360px;">
+                    </div>
+                </div>
+            </div>
+        @endif
+
         <div class="row g-3">
             @foreach(($block['items'] ?? []) as $item)
                 <div class="col-12 col-sm-6 col-lg-3">

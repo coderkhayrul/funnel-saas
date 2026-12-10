@@ -53,7 +53,7 @@
         </script>
     @endif
 </head>
-<body class="d-flex flex-column min-vh-100" style="background-color: var(--tpl-bg, #ffffff);">
+<body class="d-flex flex-column min-vh-100 pb-5 mb-3 pb-lg-0 mb-lg-0" style="background-color: var(--tpl-bg, #ffffff);">
     <main class="flex-grow-1">
         @yield('content')
     </main>

@@ -32,10 +32,17 @@
                             </div>
 
                             <div class="d-flex align-items-center gap-2 pt-2 border-top small">
-                                <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white"
-                                      style="width: 32px; height: 32px; background-color: var(--tpl-primary, #4f46e5);">
-                                    {{ mb_substr($review['name'] ?? 'U', 0, 1) }}
-                                </span>
+                                @if(!empty($review['avatar']))
+                                    <img src="{{ asset($review['avatar']) }}"
+                                         alt="{{ $review['name'] ?? 'Customer' }}"
+                                         class="rounded-circle border object-fit-cover flex-shrink-0"
+                                         style="width: 36px; height: 36px;">
+                                @else
+                                    <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0"
+                                          style="width: 36px; height: 36px; background-color: var(--tpl-primary, #4f46e5);">
+                                        {{ mb_substr($review['name'] ?? 'U', 0, 1) }}
+                                    </span>
+                                @endif
                                 <div>
                                     <div class="fw-semibold">{{ $review['name'] ?? '' }}</div>
                                     <div class="opacity-75">{{ $review['city'] ?? '' }}</div>

@@ -33,7 +33,7 @@
                     </p>
 
                     <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-3 mb-4">
-                        <a href="{{ route('register') }}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm d-flex align-items-center justify-content-center gap-2 app-press">
+                        <a href="{{ route('register') }}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm btn-cta-pulse d-flex align-items-center justify-content-center gap-2 app-press">
                             <i class="bi bi-rocket-takeoff-fill"></i>
                             <span>{{ $hero['primary_cta_text'] ?? 'ফ্রি স্টোর খুলুন' }}</span>
                         </a>
@@ -67,7 +67,7 @@
                 </div>
 
                 <div class="col-12 col-lg-6">
-                    <div class="position-relative">
+                    <div class="position-relative animate-float">
                         <div class="phone-frame bg-white overflow-hidden">
                             <div class="bg-dark text-white px-3 py-2 d-flex align-items-center justify-content-between small">
                                 <span class="d-flex align-items-center gap-2">
@@ -166,21 +166,9 @@
         </div>
     </section>
 
-    {{-- 4. 15 Unique Bangla Templates Showcase with Live Mobile/Desktop Preview Modal --}}
+    {{-- 4. 15 Unique Bangla Templates Showcase with Direct Interactive Live Preview --}}
     <section id="templates" class="py-5 bg-white border-top border-bottom"
-             x-data="{
-                 activeCategory: 'all',
-                 previewOpen: false,
-                 previewMode: 'mobile',
-                 previewUrl: '',
-                 previewTitle: '',
-                 openPreview(url, title) {
-                     this.previewUrl = url;
-                     this.previewTitle = title;
-                     this.previewMode = 'mobile';
-                     this.previewOpen = true;
-                 }
-             }">
+             x-data="{ activeCategory: 'all' }">
         <div class="container py-lg-3">
             <div class="row justify-content-center text-center mb-4">
                 <div class="col-12 col-lg-8">
@@ -250,15 +238,12 @@
                                 </div>
 
                                 <div class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top">
-                                    <button type="button"
-                                            class="btn btn-outline-primary btn-sm rounded-pill flex-grow-1 d-flex align-items-center justify-content-center gap-1 app-press"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#centralTemplatePreviewModal"
-                                            @click="openPreview(@js($template['preview_url']), @js($template['name']))">
+                                    <a href="{{ route('templates.preview', $template['slug']) }}"
+                                       class="btn btn-outline-primary btn-sm rounded-pill flex-grow-1 d-flex align-items-center justify-content-center gap-1 app-press">
                                         <i class="bi bi-eye-fill"></i>
                                         <span>লাইভ প্রিভিউ</span>
-                                    </button>
-                                    <a href="{{ route('register') }}"
+                                    </a>
+                                    <a href="{{ route('register', ['template' => $template['slug']]) }}"
                                        class="btn btn-primary btn-sm rounded-pill flex-grow-1 d-flex align-items-center justify-content-center gap-1 app-press">
                                         <i class="bi bi-magic"></i>
                                         <span>ব্যবহার করুন</span>
@@ -268,51 +253,6 @@
                         </div>
                     </div>
                 @endforeach
-            </div>
-        </div>
-
-        {{-- Live Mobile (375px) / Desktop Preview Modal --}}
-        <div class="modal fade" id="centralTemplatePreviewModal" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-xl modal-dialog-centered">
-                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                    <div class="modal-header bg-dark text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="bi bi-phone-fill text-primary"></i>
-                            <h3 class="modal-title h6 fw-bold mb-0" x-text="previewTitle">Template Preview</h3>
-                        </div>
-
-                        <div class="btn-group btn-group-sm" role="group" aria-label="Viewport Toggle">
-                            <button type="button"
-                                    class="btn"
-                                    :class="previewMode === 'mobile' ? 'btn-primary' : 'btn-outline-light'"
-                                    @click="previewMode = 'mobile'">
-                                <i class="bi bi-phone me-1"></i> Mobile (375px)
-                            </button>
-                            <button type="button"
-                                    class="btn"
-                                    :class="previewMode === 'desktop' ? 'btn-primary' : 'btn-outline-light'"
-                                    @click="previewMode = 'desktop'">
-                                <i class="bi bi-laptop me-1"></i> Desktop
-                            </button>
-                        </div>
-
-                        <div class="d-flex align-items-center gap-2">
-                            <a href="{{ route('register') }}" class="btn btn-success btn-sm rounded-pill px-3 fw-semibold">
-                                এই টেমপ্লেট দিয়ে শুরু করুন
-                            </a>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" @click="previewUrl = ''"></button>
-                        </div>
-                    </div>
-
-                    <div class="modal-body bg-secondary-subtle p-3 d-flex justify-content-center">
-                        <div class="bg-white rounded-4 shadow border overflow-hidden transition-all"
-                             :style="previewMode === 'mobile' ? 'width: 375px; max-width: 100%; height: 74vh;' : 'width: 100%; height: 76vh;'">
-                            <template x-if="previewUrl">
-                                <iframe :src="previewUrl" class="w-100 h-100 border-0" title="Live Funnel Template Preview"></iframe>
-                            </template>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </section>

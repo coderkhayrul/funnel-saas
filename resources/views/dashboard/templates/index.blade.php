@@ -21,7 +21,7 @@
         </div>
     </div>
 
-    <div class="row g-4" x-data="{ previewUrl: '', previewTitle: '' }">
+    <div class="row g-4">
         @forelse($templates as $template)
             @php
                 $colors = $template->theme_colors ?? [];
@@ -77,14 +77,13 @@
                         </div>
 
                         <div class="d-flex align-items-center gap-2">
-                            <button type="button"
-                                    class="btn btn-outline-secondary btn-sm flex-grow-1 d-flex align-items-center justify-content-center gap-1"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#templatePreviewModal"
-                                    @click="previewUrl = @js(route('dashboard.templates.preview', $template)); previewTitle = @js($template->name);">
+                            <a href="{{ route('dashboard.templates.preview', $template) }}"
+                               target="_blank"
+                               rel="noopener"
+                               class="btn btn-outline-secondary btn-sm flex-grow-1 d-flex align-items-center justify-content-center gap-1">
                                 <i class="bi bi-eye"></i>
-                                <span>Preview</span>
-                            </button>
+                                <span>লাইভ প্রিভিউ</span>
+                            </a>
 
                             <form method="POST" action="{{ route('dashboard.templates.use', $template) }}" class="flex-grow-1">
                                 @csrf
@@ -102,25 +101,5 @@
                 <div class="alert alert-info text-center mb-0">এই ক্যাটাগরিতে কোনো টেমপ্লেট পাওয়া যায়নি।</div>
             </div>
         @endforelse
-
-        {{-- Live Preview Modal --}}
-        <div class="modal fade" id="templatePreviewModal" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-xl modal-dialog-centered">
-                <div class="modal-content border-0 shadow">
-                    <div class="modal-header">
-                        <h3 class="modal-title h6 fw-bold" x-text="previewTitle">Template Preview</h3>
-                        <div class="d-flex align-items-center gap-2 ms-auto">
-                            <a :href="previewUrl" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-box-arrow-up-right me-1"></i>New Tab
-                            </a>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="previewUrl = ''"></button>
-                        </div>
-                    </div>
-                    <div class="modal-body p-0" style="height: 75vh;">
-                        <iframe :src="previewUrl" class="w-100 h-100 border-0" title="Template Preview"></iframe>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 @endsection

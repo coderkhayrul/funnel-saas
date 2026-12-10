@@ -66,7 +66,7 @@
                 @endif
 
                 <a href="#checkout-section"
-                   class="btn btn-lg px-4 py-3 fw-bold shadow d-inline-flex align-items-center gap-2 border-0"
+                   class="btn btn-lg px-4 py-3 fw-bold shadow btn-cta-pulse d-inline-flex align-items-center gap-2 border-0"
                    style="background-color: {{ $isGradient ? 'var(--tpl-accent, #facc15)' : 'var(--tpl-primary, #4f46e5)' }}; color: {{ $isGradient ? '#111827' : '#ffffff' }};">
                     <i class="bi bi-cart-check-fill"></i>
                     <span>{{ $block['cta_text'] ?? 'অর্ডার করতে ক্লিক করুন' }}</span>
