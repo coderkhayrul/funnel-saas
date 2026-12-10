@@ -50,7 +50,7 @@
                                 <div class="d-flex flex-wrap gap-2">
                                     @foreach($sizes as $size)
                                         <button type="button"
-                                                class="btn btn-sm px-3"
+                                                class="btn btn-sm py-2 px-3 app-press"
                                                 :class="selectedSize === @js($size) ? 'btn-primary' : 'btn-outline-secondary'"
                                                 @click="selectedSize = @js($size); notifyCheckout()">
                                             {{ $size }}
@@ -66,7 +66,7 @@
                                 <div class="d-flex flex-wrap gap-2">
                                     @foreach($colors as $color)
                                         <button type="button"
-                                                class="btn btn-sm px-3"
+                                                class="btn btn-sm py-2 px-3 app-press"
                                                 :class="selectedColor === @js($color) ? 'btn-dark' : 'btn-outline-secondary'"
                                                 @click="selectedColor = @js($color); notifyCheckout()">
                                             {{ $color }}

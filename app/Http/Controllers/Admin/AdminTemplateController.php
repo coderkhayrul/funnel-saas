@@ -38,7 +38,12 @@ class AdminTemplateController extends Controller
 
     public function update(UpdateAdminTemplateRequest $request, FunnelTemplate $funnelTemplate): RedirectResponse
     {
-        $updated = $this->templateService->updateTemplate($funnelTemplate, $request->validated());
+        $updated = $this->templateService->updateTemplate(
+            $funnelTemplate,
+            $request->validated(),
+            $request->file('thumbnail'),
+            $request->file('preview_image')
+        );
 
         return redirect()
             ->route('admin.templates.index')

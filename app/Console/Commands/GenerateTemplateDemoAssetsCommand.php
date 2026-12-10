@@ -9,7 +9,7 @@ class GenerateTemplateDemoAssetsCommand extends Command
 {
     protected $signature = 'templates:generate-demo-assets';
 
-    protected $description = 'Generate high-resolution niche demo hero/showcase graphics and customer avatars for all 15 funnel templates';
+    protected $description = 'Generate high-contrast Upsell-style marketing thumbnails, product demo images, showcase scenes, and avatars for all 15 funnel templates';
 
     public function handle(): int
     {
@@ -19,8 +19,10 @@ class GenerateTemplateDemoAssetsCommand extends Command
             return self::FAILURE;
         }
 
+        $thumbnailsDir = public_path('images/demo/thumbnails');
         $templatesDir = public_path('images/demo/templates');
         $avatarsDir = public_path('images/demo/avatars');
+        File::ensureDirectoryExists($thumbnailsDir);
         File::ensureDirectoryExists($templatesDir);
         File::ensureDirectoryExists($avatarsDir);
 
@@ -40,29 +42,36 @@ class GenerateTemplateDemoAssetsCommand extends Command
         }
 
         $specs = [
-            'panjabi-royal' => ['type' => 'panjabi', 'c1' => [107, 15, 26], 'c2' => [34, 8, 16], 'accent' => [212, 175, 55], 'title' => 'ROYAL EID PANJABI', 'sub' => '100% Egyptian Cotton & Silk Embroidery', 'detail' => 'BREATHABLE FABRIC & SNAP BUTTONS'],
-            'intelligence-book-combo' => ['type' => 'book', 'c1' => [30, 58, 138], 'c2' => [15, 23, 42], 'accent' => [250, 204, 21], 'title' => 'SMART KIDS SOUND BOOK', 'sub' => 'Touch Audio Bangla, English & Arabic Combo', 'detail' => 'SCREEN-FREE EARLY LEARNING PAGES'],
-            'portable-speaker-pro' => ['type' => 'speaker', 'c1' => [15, 23, 42], 'c2' => [2, 6, 23], 'accent' => [56, 189, 248], 'title' => 'PRO BASS SPEAKER X9', 'sub' => '24H Battery • Dual Driver • IPX6 Waterproof', 'detail' => '360° DEEP BASS ACOUSTIC CHAMBER'],
-            'royal-attar-perfume' => ['type' => 'attar', 'c1' => [24, 20, 18], 'c2' => [56, 40, 14], 'accent' => [234, 179, 8], 'title' => 'ROYAL OUD & MUSK ATTAR', 'sub' => 'Alcohol-Free 24H Longevity Gift Collection', 'detail' => 'TOP • HEART • BASE FRAGRANCE PYRAMID'],
-            'food-safety-cover' => ['type' => 'cover', 'c1' => [6, 95, 70], 'c2' => [4, 47, 46], 'accent' => [52, 211, 153], 'title' => '5-LAYER FOOD SAFETY COVER', 'sub' => 'Dust & Fly Shield • Thermal Dining Lock', 'detail' => 'STACKABLE BPA-FREE KITCHEN ORGANIZER'],
-            'iron-dish-rack' => ['type' => 'rack', 'c1' => [51, 65, 85], 'c2' => [15, 23, 42], 'accent' => [249, 115, 22], 'title' => '3-TIER IRON DISH RACK', 'sub' => 'Anti-Rust Carbon Steel • Auto Drain Tray', 'detail' => 'HEAVY-DUTY 40KG SINK COUNTERTOP STAND'],
-            'luxury-leather-belt' => ['type' => 'belt', 'c1' => [67, 20, 7], 'c2' => [28, 15, 8], 'accent' => [217, 119, 6], 'title' => 'EXECUTIVE LEATHER BELT', 'sub' => 'Genuine Cowhide • Auto-Lock Zinc Buckle', 'detail' => 'GIFT BOX EDITION & 5-YEAR CRACK WARRANTY'],
-            'digital-bundle-pro' => ['type' => 'digital', 'c1' => [79, 70, 229], 'c2' => [49, 46, 129], 'accent' => [168, 85, 247], 'title' => 'DIGITAL CREATOR MEGA PACK', 'sub' => '5000+ Templates • Courses • Instant Access', 'detail' => 'LIFETIME CLOUD DOWNLOAD & UPDATES'],
-            'herbal-sugar-infusion' => ['type' => 'herbal', 'c1' => [20, 83, 45], 'c2' => [5, 46, 22], 'accent' => [132, 204, 22], 'title' => 'HERBAL SUGAR BALANCE TEA', 'sub' => 'Bitter Melon, Cinnamon & Moringa Blend', 'detail' => 'MORNING & EVENING NATURAL WELLNESS'],
-            'smart-scalp-massager' => ['type' => 'massager', 'c1' => [13, 148, 136], 'c2' => [17, 94, 89], 'accent' => [103, 232, 249], 'title' => '3D SMART SCALP MASSAGER', 'sub' => '4 Silicone Kneading Heads • IPX7 Waterproof', 'detail' => 'DEEP FOLLICLE STIMULATION & RELAX'],
-            'stress-relief-oil' => ['type' => 'oil', 'c1' => [88, 28, 135], 'c2' => [46, 16, 101], 'accent' => [192, 132, 252], 'title' => 'AROMA STRESS RELIEF OIL', 'sub' => 'French Lavender, Rosemary & Peppermint Roll', 'detail' => 'INSTANT CALM, SLEEP & MIGRAINE SOOTHER'],
-            'organic-honey-combo' => ['type' => 'honey', 'c1' => [146, 64, 14], 'c2' => [69, 26, 3], 'accent' => [251, 191, 36], 'title' => 'SUNDARBAN HONEY & KALOJIRA', 'sub' => 'Raw Unfiltered Kholisha Honey + Black Seed', 'detail' => 'BCSIR LAB TESTED 100% PURITY SEAL'],
-            'posture-corrector-belt' => ['type' => 'posture', 'c1' => [3, 105, 161], 'c2' => [12, 74, 110], 'accent' => [56, 189, 248], 'title' => 'ORTHOPEDIC POSTURE BRACE', 'sub' => 'Dual Lumbar & Clavicle Alignment Belt', 'detail' => 'OFFICE, STUDY & DRIVING BACK SUPPORT'],
-            'solar-motion-light' => ['type' => 'solar', 'c1' => [17, 24, 39], 'c2' => [3, 7, 18], 'accent' => [250, 204, 21], 'title' => '120 LED SOLAR SECURITY LAMP', 'sub' => 'Radar Motion Sensor • IP65 Stormproof', 'detail' => 'ZERO ELECTRICITY BILL • 3 NIGHT MODES'],
-            'herbal-hair-serum' => ['type' => 'serum', 'c1' => [22, 101, 52], 'c2' => [6, 78, 59], 'accent' => [245, 158, 11], 'title' => 'HERBAL ANTI-HAIRFALL SERUM', 'sub' => 'Redensyl, Bhringraj & Rosemary Root Tonic', 'detail' => '15-DAY & 30-DAY ROOT STRENGTH FORMULA'],
+            'panjabi-royal' => ['type' => 'panjabi', 'niche' => 'FASHION & APPAREL', 'badge' => '32% OFF • EID DEAL', 'price' => 'BDT 1,490', 'c1' => [107, 15, 26], 'c2' => [34, 8, 16], 'accent' => [212, 175, 55], 'title' => 'ROYAL EID PANJABI', 'sub' => '100% Egyptian Cotton & Silk Embroidery', 'detail' => 'BREATHABLE FABRIC & SNAP BUTTONS'],
+            'intelligence-book-combo' => ['type' => 'book', 'niche' => 'BOOKS & EDUCATION', 'badge' => '38% OFF • KIDS COMBO', 'price' => 'BDT 890', 'c1' => [30, 58, 138], 'c2' => [15, 23, 42], 'accent' => [250, 204, 21], 'title' => 'SMART KIDS SOUND BOOK', 'sub' => 'Touch Audio Bangla, English & Arabic Combo', 'detail' => 'SCREEN-FREE EARLY LEARNING PAGES'],
+            'portable-speaker-pro' => ['type' => 'speaker', 'niche' => 'GADGETS & TECH', 'badge' => '25% OFF • 24H BASS', 'price' => 'BDT 1,290', 'c1' => [15, 23, 42], 'c2' => [2, 6, 23], 'accent' => [56, 189, 248], 'title' => 'PRO BASS SPEAKER X9', 'sub' => '24H Battery • Dual Driver • IPX6 Waterproof', 'detail' => '360° DEEP BASS ACOUSTIC CHAMBER'],
+            'royal-attar-perfume' => ['type' => 'attar', 'niche' => 'ATTAR & PERFUME', 'badge' => 'GIFT BOX • 24H OUD', 'price' => 'BDT 750', 'c1' => [24, 20, 18], 'c2' => [56, 40, 14], 'accent' => [234, 179, 8], 'title' => 'ROYAL OUD & MUSK ATTAR', 'sub' => 'Alcohol-Free 24H Longevity Gift Collection', 'detail' => 'TOP • HEART • BASE FRAGRANCE PYRAMID'],
+            'food-safety-cover' => ['type' => 'cover', 'niche' => 'HOME & KITCHEN', 'badge' => '5-LAYER HYGIENE LOCK', 'price' => 'BDT 690', 'c1' => [6, 95, 70], 'c2' => [4, 47, 46], 'accent' => [52, 211, 153], 'title' => '5-LAYER FOOD SAFETY COVER', 'sub' => 'Dust & Fly Shield • Thermal Dining Lock', 'detail' => 'STACKABLE BPA-FREE KITCHEN ORGANIZER'],
+            'iron-dish-rack' => ['type' => 'rack', 'niche' => 'HOME & KITCHEN', 'badge' => 'RUST-PROOF • 40KG HOLD', 'price' => 'BDT 1,650', 'c1' => [51, 65, 85], 'c2' => [15, 23, 42], 'accent' => [249, 115, 22], 'title' => '3-TIER IRON DISH RACK', 'sub' => 'Anti-Rust Carbon Steel • Auto Drain Tray', 'detail' => 'HEAVY-DUTY SINK COUNTERTOP STAND'],
+            'luxury-leather-belt' => ['type' => 'belt', 'niche' => 'FASHION & APPAREL', 'badge' => '5YR CRACK WARRANTY', 'price' => 'BDT 950', 'c1' => [67, 20, 7], 'c2' => [28, 15, 8], 'accent' => [217, 119, 6], 'title' => 'EXECUTIVE LEATHER BELT', 'sub' => 'Genuine Cowhide • Auto-Lock Zinc Buckle', 'detail' => 'GIFT BOX EDITION & METAL BUCKLE'],
+            'digital-bundle-pro' => ['type' => 'digital', 'niche' => 'DIGITAL PRODUCTS', 'badge' => 'INSTANT DOWNLOAD • NO COD FEE', 'price' => 'BDT 490', 'c1' => [79, 70, 229], 'c2' => [49, 46, 129], 'accent' => [168, 85, 247], 'title' => 'DIGITAL CREATOR MEGA PACK', 'sub' => '5000+ Templates • Courses • Instant Access', 'detail' => 'LIFETIME CLOUD DOWNLOAD & UPDATES'],
+            'herbal-sugar-infusion' => ['type' => 'herbal', 'niche' => 'HEALTH & HERBAL', 'badge' => '100% NATURAL HERBS', 'price' => 'BDT 790', 'c1' => [20, 83, 45], 'c2' => [5, 46, 22], 'accent' => [132, 204, 22], 'title' => 'HERBAL SUGAR BALANCE TEA', 'sub' => 'Bitter Melon, Cinnamon & Moringa Blend', 'detail' => 'MORNING & EVENING NATURAL WELLNESS'],
+            'smart-scalp-massager' => ['type' => 'massager', 'niche' => 'HEALTH & HERBAL', 'badge' => 'IPX7 WATERPROOF • 4-HEAD', 'price' => 'BDT 1,190', 'c1' => [13, 148, 136], 'c2' => [17, 94, 89], 'accent' => [103, 232, 249], 'title' => '3D SMART SCALP MASSAGER', 'sub' => '4 Silicone Kneading Heads • USB-C Fast Charge', 'detail' => 'DEEP FOLLICLE STIMULATION & RELAX'],
+            'stress-relief-oil' => ['type' => 'oil', 'niche' => 'HEALTH & HERBAL', 'badge' => 'SLEEP & MIGRAINE CARE', 'price' => 'BDT 590', 'c1' => [88, 28, 135], 'c2' => [46, 16, 101], 'accent' => [192, 132, 252], 'title' => 'AROMA STRESS RELIEF OIL', 'sub' => 'French Lavender, Rosemary & Peppermint Roll', 'detail' => 'INSTANT CALM, SLEEP & MIGRAINE SOOTHER'],
+            'organic-honey-combo' => ['type' => 'honey', 'niche' => 'ORGANIC FOOD', 'badge' => 'BCSIR LAB CERTIFIED', 'price' => 'BDT 890', 'c1' => [146, 64, 14], 'c2' => [69, 26, 3], 'accent' => [251, 191, 36], 'title' => 'SUNDARBAN HONEY & KALOJIRA', 'sub' => 'Raw Unfiltered Kholisha Honey + Black Seed', 'detail' => '100% PURE RAW JAR COMBO'],
+            'posture-corrector-belt' => ['type' => 'posture', 'niche' => 'HEALTH & HERBAL', 'badge' => 'SPINE ALIGNMENT PRO', 'price' => 'BDT 750', 'c1' => [3, 105, 161], 'c2' => [12, 74, 110], 'accent' => [56, 189, 248], 'title' => 'ORTHOPEDIC POSTURE BRACE', 'sub' => 'Dual Lumbar & Clavicle Alignment Belt', 'detail' => 'OFFICE, STUDY & DRIVING BACK SUPPORT'],
+            'solar-motion-light' => ['type' => 'solar', 'niche' => 'GADGETS & TECH', 'badge' => '120 LED • ZERO BILL', 'price' => 'BDT 990', 'c1' => [17, 24, 39], 'c2' => [3, 7, 18], 'accent' => [250, 204, 21], 'title' => '120 LED SOLAR SECURITY LAMP', 'sub' => 'Radar Motion Sensor • IP65 Stormproof', 'detail' => 'AUTO NIGHT LIGHT • 3 SENSOR MODES'],
+            'herbal-hair-serum' => ['type' => 'serum', 'niche' => 'HEALTH & HERBAL', 'badge' => '15 & 30 DAY RESULTS', 'price' => 'BDT 850', 'c1' => [22, 101, 52], 'c2' => [6, 78, 59], 'accent' => [245, 158, 11], 'title' => 'HERBAL ANTI-HAIRFALL SERUM', 'sub' => 'Redensyl, Bhringraj & Rosemary Root Tonic', 'detail' => '15-DAY & 30-DAY ROOT STRENGTH FORMULA'],
         ];
 
         foreach ($specs as $slug => $spec) {
+            // Card marketing thumbnail: public/images/demo/thumbnails/{slug}.png
+            $this->generateMarketingThumbnail($thumbnailsDir . DIRECTORY_SEPARATOR . "{$slug}.png", $spec, $font);
+
+            // Clean hero product demo visual: public/images/demo/templates/{slug}.png
+            $this->generateSceneImage($templatesDir . DIRECTORY_SEPARATOR . "{$slug}.png", 800, 600, $spec, true, $font);
+
+            // Also generate -hero.png and -showcase.png for rich multi-section showcase blocks
             $this->generateSceneImage($templatesDir . DIRECTORY_SEPARATOR . "{$slug}-hero.png", 800, 600, $spec, true, $font);
             $this->generateSceneImage($templatesDir . DIRECTORY_SEPARATOR . "{$slug}-showcase.png", 800, 520, $spec, false, $font);
         }
 
-        $this->info('Generated 30 niche template PNGs and 6 customer avatars inside public/images/demo/');
+        $this->info('Generated 15 marketing thumbnails, 45 template demo/showcase PNGs, and 6 customer avatars.');
 
         return self::SUCCESS;
     }
@@ -82,6 +91,68 @@ class GenerateTemplateDemoAssetsCommand extends Command
         }
 
         return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     */
+    protected function generateMarketingThumbnail(string $path, array $spec, ?string $font): void
+    {
+        $w = 760;
+        $h = 480;
+        $img = imagecreatetruecolor($w, $h);
+        imageantialias($img, true);
+
+        $this->fillGradient($img, $w, $h, $spec['c1'], $spec['c2']);
+
+        $accent = imagecolorallocate($img, $spec['accent'][0], $spec['accent'][1], $spec['accent'][2]);
+        $white = imagecolorallocate($img, 255, 255, 255);
+        $dark = imagecolorallocate($img, 15, 23, 42);
+        $muted = imagecolorallocate($img, 226, 232, 240);
+        $cardGlass = imagecolorallocatealpha($img, 15, 23, 42, 46);
+        $halo = imagecolorallocatealpha($img, $spec['accent'][0], $spec['accent'][1], $spec['accent'][2], 90);
+
+        // Top Accent Strip
+        imagefilledrectangle($img, 0, 0, $w, 10, $accent);
+
+        // Right-side visual halo + product illustration
+        $cx = 555;
+        $cy = 240;
+        imagefilledellipse($img, $cx, $cy, 290, 290, $halo);
+        imageellipse($img, $cx, $cy, 335, 335, imagecolorallocatealpha($img, 255, 255, 255, 105));
+        $this->drawArtwork($img, (string) $spec['type'], $cx, $cy, $accent, $white, $dark);
+
+        // Left-side marketing copy card
+        imagefilledrectangle($img, 28, 36, 404, 444, $cardGlass);
+        imagerectangle($img, 28, 36, 404, 444, imagecolorallocatealpha($img, 255, 255, 255, 105));
+
+        // Category pill
+        imagefilledrectangle($img, 48, 58, 280, 90, $accent);
+        $this->drawText($img, $font, 10, 62, 79, $dark, (string) $spec['niche']);
+
+        // Bold product headline (wrapped across 2 lines cleanly)
+        $words = explode(' ', (string) $spec['title']);
+        $line1 = implode(' ', array_slice($words, 0, 2));
+        $line2 = implode(' ', array_slice($words, 2));
+        $this->drawText($img, $font, 22, 48, 146, $white, $line1);
+        if ($line2 !== '') {
+            $this->drawText($img, $font, 22, 48, 182, $accent, $line2);
+        }
+
+        // Subtitle
+        $this->drawText($img, $font, 10, 48, 222, $muted, substr((string) $spec['sub'], 0, 38));
+
+        // Discount / Highlight Pill
+        imagefilledrectangle($img, 48, 252, 344, 292, imagecolorallocate($img, 16, 185, 129));
+        $this->drawText($img, $font, 11, 64, 278, $white, (string) $spec['badge']);
+
+        // Price & Quick Funnel CTA preview pill
+        imagefilledrectangle($img, 48, 324, 378, 412, $white);
+        $this->drawText($img, $font, 10, 64, 352, $dark, '1-STEP COD FUNNEL TEMPLATE');
+        $this->drawText($img, $font, 20, 64, 392, imagecolorallocate($img, $spec['c1'][0], $spec['c1'][1], $spec['c1'][2]), (string) $spec['price']);
+
+        imagepng($img, $path, 6);
+        imagedestroy($img);
     }
 
     /**
@@ -147,7 +218,6 @@ class GenerateTemplateDemoAssetsCommand extends Command
             $this->drawText($img, $font, 23, 64, $h - 70, $white, (string) $spec['title']);
             $this->drawText($img, $font, 13, 64, $h - 34, $muted, (string) $spec['sub']);
         } else {
-            // Lifestyle / Feature Spec Panel on the right
             imagefilledrectangle($img, 455, 58, 760, $h - 58, $glass);
             imagerectangle($img, 455, 58, 760, $h - 58, $accent);
             imagefilledrectangle($img, 478, 86, 736, 122, $accent);

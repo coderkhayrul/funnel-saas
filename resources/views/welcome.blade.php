@@ -208,10 +208,10 @@
                          x-show="activeCategory === 'all' || activeCategory === @js($template['category'])">
                         <div class="card h-100 border shadow-sm rounded-4 overflow-hidden app-press">
                             <div class="position-relative bg-light">
-                                <img src="{{ asset($template['preview_image']) }}"
+                                <img src="{{ asset($template['thumbnail_url'] ?? $template['preview_image']) }}"
                                      alt="{{ $template['name'] }}"
                                      class="img-fluid w-100 object-fit-cover"
-                                     style="height: 205px;">
+                                     style="height: 210px;">
                                 <span class="badge rounded-pill position-absolute top-0 start-0 m-3 shadow-sm"
                                       style="background-color: {{ $template['primary'] }}; color: #fff;">
                                     <i class="bi {{ $template['icon'] }} me-1"></i>
@@ -222,16 +222,19 @@
                                         Digital Mode
                                     </span>
                                 @else
-                                    <span class="badge bg-dark bg-opacity-75 rounded-pill position-absolute top-0 end-0 m-3">
-                                        #{{ $index + 1 }}
+                                    <span class="badge bg-warning text-dark fw-bold rounded-pill position-absolute top-0 end-0 m-3 shadow-sm">
+                                        <i class="bi bi-fire me-1"></i>{{ $template['badge_tag'] ?? 'Popular' }}
                                     </span>
                                 @endif
                             </div>
 
                             <div class="card-body d-flex flex-column justify-content-between gap-3">
                                 <div>
-                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                    <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
                                         <h3 class="h6 fw-bold mb-0">{{ $template['name'] }}</h3>
+                                        <span class="badge bg-success-subtle text-success rounded-pill flex-shrink-0">হাই-কনভার্টিং</span>
+                                    </div>
+                                    <div class="mb-2">
                                         <code class="small text-secondary">{{ $template['slug'] }}</code>
                                     </div>
                                     <p class="text-secondary small mb-0">{{ $template['desc'] }}</p>
@@ -241,12 +244,12 @@
                                     <a href="{{ route('templates.preview', $template['slug']) }}"
                                        class="btn btn-outline-primary btn-sm rounded-pill flex-grow-1 d-flex align-items-center justify-content-center gap-1 app-press">
                                         <i class="bi bi-eye-fill"></i>
-                                        <span>লাইভ প্রিভিউ</span>
+                                        <span>লাইভ ডেমো</span>
                                     </a>
                                     <a href="{{ route('register', ['template' => $template['slug']]) }}"
                                        class="btn btn-primary btn-sm rounded-pill flex-grow-1 d-flex align-items-center justify-content-center gap-1 app-press">
-                                        <i class="bi bi-magic"></i>
-                                        <span>ব্যবহার করুন</span>
+                                        <i class="bi bi-check2-circle"></i>
+                                        <span>সিলেক্ট করুন</span>
                                     </a>
                                 </div>
                             </div>

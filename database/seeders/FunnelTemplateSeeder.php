@@ -32,11 +32,33 @@ class FunnelTemplateSeeder extends Seeder
     protected function enrichTemplate(array $template, int $index): array
     {
         $slug = (string) $template['slug'];
-        $heroImage = "images/demo/templates/{$slug}-hero.png";
+        $thumbnailUrl = "images/demo/thumbnails/{$slug}.png";
+        $heroImage = "images/demo/templates/{$slug}.png";
         $showcaseImage = "images/demo/templates/{$slug}-showcase.png";
         $isDigital = (bool) ($template['is_digital'] ?? false);
 
-        $template['preview_image'] = $heroImage;
+        $categoryMap = [
+            'panjabi-royal' => 'Fashion & Apparel',
+            'luxury-leather-belt' => 'Fashion & Apparel',
+            'intelligence-book-combo' => 'Books & Education',
+            'portable-speaker-pro' => 'Gadgets & Tech',
+            'solar-motion-light' => 'Gadgets & Tech',
+            'royal-attar-perfume' => 'Attar & Perfume',
+            'food-safety-cover' => 'Home & Kitchen',
+            'iron-dish-rack' => 'Home & Kitchen',
+            'digital-bundle-pro' => 'Digital Products',
+            'herbal-sugar-infusion' => 'Health & Herbal',
+            'smart-scalp-massager' => 'Health & Herbal',
+            'stress-relief-oil' => 'Health & Herbal',
+            'posture-corrector-belt' => 'Health & Herbal',
+            'herbal-hair-serum' => 'Health & Herbal',
+            'organic-honey-combo' => 'Organic Food',
+        ];
+
+        $template['category'] = $categoryMap[$slug] ?? (string) ($template['category'] ?? 'Health & Herbal');
+        $template['preview_image'] = $thumbnailUrl;
+        $template['thumbnail_url'] = $thumbnailUrl;
+        $template['preview_image_url'] = $heroImage;
 
         $blocks = array_values($template['default_blocks'] ?? []);
         $types = collect($blocks)->pluck('type')->all();

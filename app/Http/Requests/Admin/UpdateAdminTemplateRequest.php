@@ -23,6 +23,8 @@ class UpdateAdminTemplateRequest extends FormRequest
             'is_active' => ['nullable', 'boolean'],
             'theme_colors_json' => ['required', 'json'],
             'default_blocks_json' => ['required', 'json'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'preview_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 }

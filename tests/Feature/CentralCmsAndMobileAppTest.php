@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Domains\Admin\Services\LandingPageCmsService;
 use App\Domains\Tenant\Services\StoreOnboardingService;
+use App\Models\FunnelTemplate;
 use App\Models\User;
 use Database\Seeders\FunnelTemplateSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,17 +34,70 @@ class CentralCmsAndMobileAppTest extends TestCase
         $response->assertSee('manifest.json');
         $response->assertSee('mobile-app-bar');
         $response->assertSee('whatsapp-fab');
-        $response->assertSee('images/demo/templates/panjabi-royal-hero.png');
+        $response->assertSee('images/demo/thumbnails/panjabi-royal.png');
         $response->assertSee('/templates/panjabi-royal/preview');
 
         $preview = $this->get('http://funnel-saas.test/templates/panjabi-royal/preview');
         $preview->assertOk();
         $preview->assertDontSee('data-livewire');
         $preview->assertSee('হোমপেজে ফিরুন');
-        $preview->assertSee('Mobile Frame (390px)');
+        $preview->assertSee('Mobile (390px Frame)');
         $preview->assertSee('/register?template=panjabi-royal');
-        $preview->assertSee('images/demo/templates/panjabi-royal-hero.png');
+        $preview->assertSee('images/demo/templates/panjabi-royal.png');
         $preview->assertSee('images/demo/avatars/customer-');
+        $preview->assertSee('oneStepCheckout(');
+        $preview->assertDontSee('@variant-selected.window="selectedSize');
+
+        // Verify Royal Attar preview renders without leaked x-data strings and ?embed=1 omits toolbar
+        $attar = $this->get('http://funnel-saas.test/templates/royal-attar-perfume/preview');
+        $attar->assertOk();
+        $attar->assertSee('oneStepCheckout(');
+        $attar->assertSee('সর্বমোট মূল্য');
+        $attar->assertDontSee('@variant-selected.window="selectedSize');
+
+        $embed = $this->get('http://funnel-saas.test/templates/royal-attar-perfume/preview?embed=1');
+        $embed->assertOk();
+        $embed->assertDontSee('হোমপেজে ফিরুন');
+        $embed->assertSee('oneStepCheckout(');
+    }
+
+    public function test_super_admin_can_upload_template_thumbnail_and_preview_image(): void
+    {
+        config(['app.central_domain' => 'funnel-saas.test']);
+        Storage::fake('public');
+        $this->seed(FunnelTemplateSeeder::class);
+
+        $admin = User::factory()->create(['is_super_admin' => true]);
+        $template = FunnelTemplate::where('slug', 'royal-attar-perfume')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->put("http://funnel-saas.test/admin/templates/{$template->id}", [
+                'name' => $template->name,
+                'category' => $template->category,
+                'is_digital' => $template->is_digital ? '1' : '0',
+                'is_active' => '1',
+                'theme_colors_json' => json_encode($template->theme_colors),
+                'default_blocks_json' => json_encode($template->default_blocks),
+                'thumbnail' => UploadedFile::fake()->image('custom-thumb.png', 760, 480),
+                'preview_image' => UploadedFile::fake()->image('custom-hero.png', 800, 600),
+            ])
+            ->assertRedirect('http://funnel-saas.test/admin/templates');
+
+        $fresh = $template->fresh();
+        $this->assertStringStartsWith('storage/templates/thumbnails/', (string) $fresh->thumbnail_url);
+        $this->assertStringStartsWith('storage/templates/previews/', (string) $fresh->preview_image_url);
+
+        Storage::disk('public')->assertExists(str_replace('storage/', '', (string) $fresh->thumbnail_url));
+        Storage::disk('public')->assertExists(str_replace('storage/', '', (string) $fresh->preview_image_url));
+
+        // Verify central homepage & live preview immediately display uploaded assets
+        $this->get('http://funnel-saas.test/')
+            ->assertOk()
+            ->assertSee($fresh->thumbnail_url);
+
+        $this->get('http://funnel-saas.test/templates/royal-attar-perfume/preview')
+            ->assertOk()
+            ->assertSee($fresh->preview_image_url);
     }
 
     public function test_registering_with_template_parameter_clones_chosen_template_as_starter_funnel(): void

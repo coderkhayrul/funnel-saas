@@ -8,9 +8,45 @@
         <div class="col-12">
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4">
-                    <form method="POST" action="{{ route('admin.templates.update', $template, false) }}" class="d-flex flex-column gap-3">
+                    <form method="POST"
+                          action="{{ route('admin.templates.update', $template, false) }}"
+                          enctype="multipart/form-data"
+                          class="d-flex flex-column gap-3">
                         @csrf
                         @method('PUT')
+
+                        @php
+                            $currentThumb = $template->thumbnail_url ?: $template->preview_image;
+                            $currentPreview = $template->preview_image_url;
+                        @endphp
+
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <div class="p-3 bg-light border rounded h-100 d-flex flex-column gap-2">
+                                    <label for="tplThumbnail" class="form-label fw-semibold mb-0">Card Thumbnail Image (JPG/PNG/WEBP, Max 2MB)</label>
+                                    <input id="tplThumbnail" type="file" name="thumbnail" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.webp">
+                                    @if($currentThumb)
+                                        <div class="d-flex align-items-center gap-2 mt-1">
+                                            <img src="{{ asset($currentThumb) }}" alt="Thumbnail" class="rounded border object-fit-cover" style="height: 54px; width: 88px;">
+                                            <code class="small text-truncate">{{ $currentThumb }}</code>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <div class="p-3 bg-light border rounded h-100 d-flex flex-column gap-2">
+                                    <label for="tplPreviewImage" class="form-label fw-semibold mb-0">Hero Demo Preview Image (Auto-syncs into Hero Block)</label>
+                                    <input id="tplPreviewImage" type="file" name="preview_image" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.webp">
+                                    @if($currentPreview)
+                                        <div class="d-flex align-items-center gap-2 mt-1">
+                                            <img src="{{ asset($currentPreview) }}" alt="Preview Image" class="rounded border object-fit-cover" style="height: 54px; width: 88px;">
+                                            <code class="small text-truncate">{{ $currentPreview }}</code>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="row g-3">
                             <div class="col-12 col-md-6">

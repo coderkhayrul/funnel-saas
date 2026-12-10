@@ -22,78 +22,21 @@
 
     $insideFee = (float) ($block['inside_dhaka_fee'] ?? 60);
     $outsideFee = (float) ($block['outside_dhaka_fee'] ?? 120);
+
+    $checkoutConfig = [
+        'isDigital' => (bool) $isDigital,
+        'preview' => $previewMode,
+        'bundles' => $normalizedBundles,
+        'insideFee' => $insideFee,
+        'outsideFee' => $outsideFee,
+        'funnelPageId' => $funnel?->id,
+    ];
 @endphp
 
 <section id="checkout-section" class="py-5"
          style="background-color: var(--tpl-bg, #f8fafc);"
-         x-data="{
-             isDigital: @js((bool) $isDigital),
-             preview: @js($previewMode),
-             bundles: @js($normalizedBundles),
-             selectedIndex: 0,
-             deliveryZone: 'inside_dhaka',
-             insideFee: @js($insideFee),
-             outsideFee: @js($outsideFee),
-             customerName: '',
-             customerPhone: '',
-             customerAddress: '',
-             selectedSize: '',
-             selectedColor: '',
-             leadSentFor: '',
-             submitting: false,
-             orderMessage: '',
-             get activeBundle() {
-                 return this.bundles[this.selectedIndex] || this.bundles[0];
-             },
-             get subtotal() {
-                 return Number(this.activeBundle?.price || 0);
-             },
-             get deliveryCharge() {
-                 if (this.isDigital || this.activeBundle?.free_delivery) {
-                     return 0;
-                 }
-                 return this.deliveryZone === 'inside_dhaka' ? this.insideFee : this.outsideFee;
-             },
-             get totalAmount() {
-                 return this.subtotal + this.deliveryCharge;
-             },
-             maybeCaptureLead() {
-                 const phone = this.customerPhone.trim();
-                 if (this.preview || this.leadSentFor === phone) {
-                     return;
-                 }
-                 if (!/^(?:\+?88)?01[3-9]\d{8}$/.test(phone)) {
-                     return;
-                 }
-                 this.leadSentFor = phone;
-                 const token = window.getXsrfToken ? window.getXsrfToken() : '';
-                 const metaToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-                 fetch('/capture-lead', {
-                     method: 'POST',
-                     headers: {
-                         'Content-Type': 'application/json',
-                         'Accept': 'application/json',
-                         'X-XSRF-TOKEN': token,
-                         ...(metaToken && metaToken !== '__CSRF_TOKEN__' ? { 'X-CSRF-TOKEN': metaToken } : {})
-                     },
-                     body: JSON.stringify({
-                         funnel_page_id: @js($funnel?->id),
-                         name: this.customerName,
-                         phone: phone,
-                         address: this.customerAddress,
-                         cart: {
-                             bundle_index: this.selectedIndex,
-                             bundle: this.activeBundle,
-                             delivery_zone: this.deliveryZone,
-                             size: this.selectedSize,
-                             color: this.selectedColor,
-                             total: this.totalAmount
-                         }
-                     })
-                 }).catch(() => {});
-             }
-         }"
-         @variant-selected.window="selectedSize = $event.detail.size || ''; selectedColor = $event.detail.color || '';">
+         x-data="oneStepCheckout(@js($checkoutConfig))"
+         @variant-selected.window="handleVariantEvent($event.detail)">
     <div class="container">
         <div class="row justify-content-center mb-4 text-center">
             <div class="col-12 col-lg-8">
@@ -107,10 +50,10 @@
         <div class="row justify-content-center">
             <div class="col-12 col-lg-10">
                 <div class="card border-0 shadow-lg overflow-hidden">
-                    <div class="card-body p-4 p-lg-5">
+                    <div class="card-body p-3 p-sm-4 p-lg-5">
                         <form method="POST"
                               action="{{ $previewMode ? '#' : (Route::has('storefront.checkout') ? route('storefront.checkout') : url('/checkout')) }}"
-                              @submit="if (preview) { $event.preventDefault(); orderMessage = 'ডেমো অর্ডার প্রিভিউ: ' + (activeBundle?.label || 'প্যাক') + ([selectedSize, selectedColor].filter(Boolean).length ? ' (' + [selectedSize, selectedColor].filter(Boolean).join(' / ') + ')' : '') + ' — মোট ৳' + totalAmount.toLocaleString() + ' (লাইভ স্টোরে এখান থেকেই অর্ডার সেভ হবে!)'; } else { window.syncCsrfTokenInputs && window.syncCsrfTokenInputs(); }">
+                              @submit="handleSubmit($event)">
                             <input type="hidden" name="_token" value="{{ $previewMode ? '' : '__CSRF_TOKEN__' }}" data-csrf-sync>
                             <input type="hidden" name="funnel_page_id" value="{{ $funnel?->id }}">
                             <input type="hidden" name="product_id" value="{{ $product?->id }}">

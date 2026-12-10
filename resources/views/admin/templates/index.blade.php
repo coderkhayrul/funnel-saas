@@ -17,6 +17,7 @@
                             <thead class="table-light">
                                 <tr>
                                     <th>#</th>
+                                    <th>Thumbnail</th>
                                     <th>Name &amp; Slug</th>
                                     <th>Category</th>
                                     <th>Type</th>
@@ -26,8 +27,18 @@
                             </thead>
                             <tbody>
                                 @foreach($templates as $tpl)
+                                    @php
+                                        $thumb = $tpl->thumbnail_url ?: $tpl->preview_image;
+                                    @endphp
                                     <tr>
                                         <td>{{ $tpl->id }}</td>
+                                        <td>
+                                            @if($thumb)
+                                                <img src="{{ asset($thumb) }}" alt="{{ $tpl->name }}" class="rounded border object-fit-cover" style="width: 68px; height: 44px;">
+                                            @else
+                                                <span class="badge bg-light text-secondary border">None</span>
+                                            @endif
+                                        </td>
                                         <td>
                                             <div class="fw-semibold">{{ $tpl->name }}</div>
                                             <code>{{ $tpl->slug }}</code>

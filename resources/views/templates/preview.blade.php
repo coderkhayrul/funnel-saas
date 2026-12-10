@@ -3,17 +3,21 @@
 @section('title', $template->name . ' — লাইভ টেমপ্লেট প্রিভিউ')
 
 @section('content')
+    @php
+        $embedUrl = route('templates.preview', ['funnelTemplate' => $template->slug, 'embed' => 1]);
+    @endphp
+
     <div x-data="{ viewport: 'desktop' }">
         {{-- Sleek Sticky Top Live Preview Toolbar --}}
         <div class="sticky-top bg-dark text-white border-bottom border-secondary shadow-sm py-2 px-3" style="z-index: 1040;">
             <div class="container-fluid">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
                         <a href="{{ url('/') }}" class="btn btn-sm btn-outline-light rounded-pill d-inline-flex align-items-center gap-1 app-press">
                             <span>&larr; হোমপেজে ফিরুন</span>
                         </a>
 
-                        {{-- Template Switcher Dropdown --}}
+                        {{-- 15-Template Switcher Dropdown --}}
                         <div class="dropdown">
                             <button class="btn btn-sm btn-secondary dropdown-toggle d-inline-flex align-items-center gap-2"
                                     type="button"
@@ -36,7 +40,7 @@
                         </div>
                     </div>
 
-                    {{-- Viewport Toggle (Desktop Full vs Mobile App Frame 390px) --}}
+                    {{-- Viewport Toggle (Desktop Full View vs Real 390px Smartphone Frame Iframe) --}}
                     <div class="btn-group btn-group-sm d-none d-md-inline-flex" role="group" aria-label="Viewport Switcher">
                         <button type="button"
                                 class="btn d-inline-flex align-items-center gap-1"
@@ -50,7 +54,7 @@
                                 :class="viewport === 'mobile' ? 'btn-primary' : 'btn-outline-light'"
                                 @click="viewport = 'mobile'">
                             <i class="bi bi-phone"></i>
-                            <span>Mobile Frame (390px)</span>
+                            <span>Mobile (390px Frame)</span>
                         </button>
                     </div>
 
@@ -63,17 +67,26 @@
             </div>
         </div>
 
-        {{-- Rendered Funnel Content (Full Desktop or Centered 390px Mobile Device Frame) --}}
-        <div :class="viewport === 'mobile' ? 'bg-secondary-subtle py-4 px-2 min-vh-100' : ''">
-            <div :class="viewport === 'mobile' ? 'mx-auto phone-frame bg-white overflow-hidden shadow-lg' : 'w-100'"
-                 :style="viewport === 'mobile' ? 'max-width: 390px;' : ''">
-                <x-funnel-renderer
-                    :blocks="$template->default_blocks ?? []"
-                    :theme-colors="$template->theme_colors ?? []"
-                    :bundles="$template->default_bundles ?? []"
-                    :is-digital="(bool) $template->is_digital"
-                    :preview="true"
-                />
+        {{-- Desktop Full Responsive View --}}
+        <div x-show="viewport === 'desktop'" class="w-100">
+            <x-funnel-renderer
+                :blocks="$template->default_blocks ?? []"
+                :theme-colors="$template->theme_colors ?? []"
+                :bundles="$template->default_bundles ?? []"
+                :is-digital="(bool) $template->is_digital"
+                :preview="true"
+            />
+        </div>
+
+        {{-- True 390px Smartphone Frame View via ?embed=1 Iframe --}}
+        <div x-show="viewport === 'mobile'"
+             x-cloak
+             class="bg-secondary-subtle py-4 px-2 d-flex justify-content-center align-items-start min-vh-100">
+            <div class="bg-white shadow-lg mx-auto position-relative"
+                 style="width: 390px; height: 812px; border-radius: 36px; border: 12px solid #1e293b; overflow: hidden;">
+                <iframe :src="viewport === 'mobile' ? @js($embedUrl) : 'about:blank'"
+                        class="w-100 h-100 border-0"
+                        title="{{ $template->name }} Mobile Frame Preview"></iframe>
             </div>
         </div>
     </div>

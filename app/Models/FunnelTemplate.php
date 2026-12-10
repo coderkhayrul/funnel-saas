@@ -15,6 +15,8 @@ class FunnelTemplate extends Model
         'slug',
         'category',
         'preview_image',
+        'thumbnail_url',
+        'preview_image_url',
         'theme_colors',
         'default_blocks',
         'default_bundles',
