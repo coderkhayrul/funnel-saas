@@ -5,12 +5,33 @@ namespace App\Domains\Billing\Adapters;
 use App\Domains\Billing\Contracts\PaymentGatewayInterface;
 use App\Models\Tenant;
 use App\Models\WalletTopupRequest;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
 
 class UddoktaPayAdapter implements PaymentGatewayInterface
 {
+    /**
+     * Validate webhook authenticity when live mode or an API key is configured.
+     */
+    public function verifyWebhookSignature(Request $request): bool
+    {
+        $apiKey = trim((string) config('services.uddoktapay.api_key', ''));
+        $isSandbox = (bool) config('services.uddoktapay.sandbox', true);
+
+        if ($isSandbox && $apiKey === '') {
+            return true;
+        }
+
+        if ($apiKey === '') {
+            return false;
+        }
+
+        $providedKey = trim((string) ($request->header('RT-UDDOKTAPAY-API-KEY') ?: $request->header('X-Webhook-Signature', '')));
+
+        return $providedKey !== '' && hash_equals($apiKey, $providedKey);
+    }
     /**
      * Create a pending UddoktaPay top-up request and return the checkout redirect URL.
      *
@@ -21,7 +42,7 @@ class UddoktaPayAdapter implements PaymentGatewayInterface
     {
         $reference = 'UDD-' . Str::upper(Str::random(10));
 
-        $topupRequest = WalletTopupRequest::withoutGlobalScope('tenant')->create([
+        $topupRequest = WalletTopupRequest::withoutGlobalScope('tenant')->forceCreate([
             'tenant_id' => $tenant->id,
             'gateway' => WalletTopupRequest::GATEWAY_UDDOKTAPAY,
             'amount' => number_format($amount, 2, '.', ''),
@@ -82,7 +103,16 @@ class UddoktaPayAdapter implements PaymentGatewayInterface
         $apiKey = (string) config('services.uddoktapay.api_key', '');
         $isSandbox = (bool) config('services.uddoktapay.sandbox', true);
 
-        if ($apiKey !== '' && ! $isSandbox && ! empty($payload['invoice_id'])) {
+        if (! $isSandbox) {
+            if ($apiKey === '' || empty($payload['invoice_id'])) {
+                return [
+                    'verified' => false,
+                    'status' => 'FAILED',
+                    'trx_id' => null,
+                    'sender_number' => null,
+                ];
+            }
+
             $baseUrl = rtrim((string) config('services.uddoktapay.base_url'), '/');
 
             $response = Http::withHeaders([

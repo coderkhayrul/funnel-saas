@@ -26,6 +26,8 @@ class OrderController extends Controller
 
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', Order::class);
+
         /** @var Tenant $tenant */
         $tenant = app('current_tenant');
         $status = $request->string('status')->trim()->toString() ?: 'all';
@@ -52,6 +54,8 @@ class OrderController extends Controller
 
     public function updateStatus(UpdateOrderStatusRequest $request, Order $order): RedirectResponse
     {
+        $this->authorize('update', $order);
+
         $this->orderService->updateStatus($order, $request->validated()['order_status']);
 
         return back()->with('success', sprintf('Order %s status updated.', $order->invoice_no));
@@ -59,6 +63,8 @@ class OrderController extends Controller
 
     public function bulkStatus(BulkOrderActionRequest $request): RedirectResponse
     {
+        $this->authorize('viewAny', Order::class);
+
         /** @var Tenant $tenant */
         $tenant = app('current_tenant');
         $validated = $request->validated();
@@ -74,6 +80,8 @@ class OrderController extends Controller
 
     public function sendToCourier(Request $request, Order $order): RedirectResponse
     {
+        $this->authorize('update', $order);
+
         /** @var Tenant $tenant */
         $tenant = app('current_tenant');
         $courier = $request->string('courier')->trim()->toString() ?: null;
@@ -93,6 +101,8 @@ class OrderController extends Controller
 
     public function bulkSendToCourier(BulkSendCourierRequest $request): RedirectResponse
     {
+        $this->authorize('viewAny', Order::class);
+
         $validated = $request->validated();
 
         /** @var Tenant $tenant */
@@ -117,6 +127,8 @@ class OrderController extends Controller
 
     public function refreshFraudScore(Order $order): RedirectResponse
     {
+        $this->authorize('update', $order);
+
         /** @var Tenant $tenant */
         $tenant = app('current_tenant');
 
@@ -131,6 +143,8 @@ class OrderController extends Controller
 
     public function printInvoices(Request $request): View
     {
+        $this->authorize('viewAny', Order::class);
+
         /** @var Tenant $tenant */
         $tenant = app('current_tenant');
 

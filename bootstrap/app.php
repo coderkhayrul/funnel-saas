@@ -4,6 +4,7 @@ use App\Domains\Admin\Middleware\EnsureSuperAdmin;
 use App\Domains\Tenant\Middleware\CheckTenantPermission;
 use App\Domains\Tenant\Middleware\EnsureTenantOwner;
 use App\Domains\Tenant\Middleware\IdentifyTenant;
+use App\Http\Middleware\SecurityHeadersMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(SecurityHeadersMiddleware::class);
+
         $middleware->web(prepend: [
             IdentifyTenant::class,
         ]);

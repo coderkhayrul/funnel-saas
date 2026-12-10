@@ -186,7 +186,7 @@ class Phase6SuperAdminAndProductionTest extends TestCase
         $this->assertSame($balanceBefore + (float) $topup->amount, (float) $tenant1->fresh()->wallet_balance);
 
         // Also verify rejecting a pending top-up request succeeds without 419 or crediting balance
-        $rejectTarget = WalletTopupRequest::withoutGlobalScope('tenant')->create([
+        $rejectTarget = WalletTopupRequest::withoutGlobalScope('tenant')->forceCreate([
             'tenant_id' => $tenant1->id,
             'gateway' => WalletTopupRequest::GATEWAY_NAGAD_MANUAL,
             'amount' => 500.00,
@@ -213,7 +213,7 @@ class Phase6SuperAdminAndProductionTest extends TestCase
             ->where('is_published', true)
             ->firstOrFail();
 
-        $tenant1->update(['wallet_balance' => 0.00]);
+        $tenant1->forceFill(['wallet_balance' => 0.00])->save();
         app()->forgetInstance('current_tenant');
 
         $this->get("http://demo1.funnel-saas.test/{$funnel1->slug}")

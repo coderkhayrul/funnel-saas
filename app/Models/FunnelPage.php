@@ -14,7 +14,6 @@ class FunnelPage extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
         'product_id',
         'funnel_template_id',
         'title',

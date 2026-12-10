@@ -59,7 +59,7 @@ class StoreOnboardingService
 
             $subdomain = $this->generateUniqueSubdomain((string) ($data['subdomain'] ?? $data['store_name']));
 
-            $tenant = Tenant::create([
+            $tenant = Tenant::forceCreate([
                 'user_id' => $user->id,
                 'store_name' => trim((string) $data['store_name']),
                 'subdomain' => $subdomain,
@@ -75,7 +75,7 @@ class StoreOnboardingService
                 WalletTransaction::TYPE_BONUS
             );
 
-            $product = Product::create([
+            $product = Product::forceCreate([
                 'tenant_id' => $tenant->id,
                 'name' => 'প্রিমিয়াম স্টার্টার প্রোডাক্ট',
                 'sku' => 'START-' . strtoupper(Str::random(4)),
@@ -85,7 +85,7 @@ class StoreOnboardingService
                 'weight_grams' => 300,
             ]);
 
-            $funnel = FunnelPage::create([
+            $funnel = FunnelPage::forceCreate([
                 'tenant_id' => $tenant->id,
                 'product_id' => $product->id,
                 'title' => $tenant->store_name . ' — স্পেশাল অফার',

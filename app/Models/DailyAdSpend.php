@@ -16,7 +16,6 @@ class DailyAdSpend extends Model
     public const PLATFORM_GOOGLE = 'google';
 
     protected $fillable = [
-        'tenant_id',
         'spend_date',
         'platform',
         'usd_amount',

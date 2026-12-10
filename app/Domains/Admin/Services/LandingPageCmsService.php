@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class LandingPageCmsService
 {
@@ -208,14 +209,12 @@ class LandingPageCmsService
             $logoPath = '';
         }
         if ($logoFile) {
-            $stored = $logoFile->store('cms', 'public');
-            $logoPath = 'storage/' . ltrim((string) $stored, '/');
+            $logoPath = $this->storeCmsImage($logoFile, 'cms');
         }
 
         $heroImagePath = (string) ($current['hero_image_path'] ?? 'images/demo/hero-dashboard-mockup.png');
         if ($heroFile) {
-            $stored = $heroFile->store('cms', 'public');
-            $heroImagePath = 'storage/' . ltrim((string) $stored, '/');
+            $heroImagePath = $this->storeCmsImage($heroFile, 'cms');
         }
 
         $payload = [
@@ -316,8 +315,7 @@ class LandingPageCmsService
             $avatarPath = trim((string) ($item['existing_avatar'] ?? 'images/demo/avatar-1.png'));
             $uploaded = $avatarFiles[$index] ?? null;
             if ($uploaded instanceof UploadedFile) {
-                $stored = $uploaded->store('cms/avatars', 'public');
-                $avatarPath = 'storage/' . ltrim((string) $stored, '/');
+                $avatarPath = $this->storeCmsImage($uploaded, 'cms/avatars');
             }
 
             $cleanTestimonials[] = [
@@ -393,6 +391,17 @@ class LandingPageCmsService
         });
 
         Cache::forget(self::CACHE_KEY);
+    }
+
+    /**
+     * Save an uploaded CMS image with a randomized UUID filename on the public disk.
+     */
+    protected function storeCmsImage(UploadedFile $file, string $directory): string
+    {
+        $extension = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'png');
+        $stored = $file->storeAs($directory, Str::uuid() . '.' . $extension, 'public');
+
+        return 'storage/' . ltrim((string) $stored, '/');
     }
 
     /**

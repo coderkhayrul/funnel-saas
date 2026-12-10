@@ -40,12 +40,12 @@ class IncompleteLeadService
             ];
 
             if ($existing) {
-                $existing->update($payload);
+                $existing->forceFill($payload)->save();
 
                 return $existing->fresh();
             }
 
-            return IncompleteLead::create(array_merge($payload, [
+            return IncompleteLead::forceCreate(array_merge($payload, [
                 'status' => IncompleteLead::STATUS_ABANDONED,
             ]));
         });

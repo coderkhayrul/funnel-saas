@@ -20,7 +20,6 @@ class IncompleteLead extends Model
     public const STATUS_DISCARDED = 'discarded';
 
     protected $fillable = [
-        'tenant_id',
         'funnel_page_id',
         'session_id',
         'customer_name',

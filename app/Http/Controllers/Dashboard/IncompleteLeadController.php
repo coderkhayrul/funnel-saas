@@ -23,6 +23,8 @@ class IncompleteLeadController extends Controller
 
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', IncompleteLead::class);
+
         /** @var Tenant $tenant */
         $tenant = app('current_tenant');
         $statusTab = $request->string('status')->trim()->toString() ?: 'abandoned';
@@ -38,6 +40,8 @@ class IncompleteLeadController extends Controller
 
     public function markCalled(IncompleteLead $lead): RedirectResponse
     {
+        $this->authorize('update', $lead);
+
         $this->leadService->markAsCalled($lead);
 
         return back()->with('success', sprintf('Lead %s marked as called.', $lead->customer_phone));
@@ -45,6 +49,8 @@ class IncompleteLeadController extends Controller
 
     public function convertToOrder(ConvertLeadRequest $request, IncompleteLead $lead): RedirectResponse
     {
+        $this->authorize('update', $lead);
+
         /** @var Tenant $tenant */
         $tenant = app('current_tenant');
 

@@ -50,7 +50,7 @@ class Phase1MultiTenancyAndWalletTest extends TestCase
         config(['app.central_domain' => 'funnel-saas.localhost']);
 
         $user = User::factory()->create();
-        $tenant = Tenant::create([
+        $tenant = Tenant::forceCreate([
             'user_id' => $user->id,
             'store_name' => 'Demo Shop',
             'subdomain' => 'demo1',
@@ -174,7 +174,7 @@ class Phase1MultiTenancyAndWalletTest extends TestCase
     public function test_tenant_encrypted_casts_encrypt_in_database_and_decrypt_on_model(): void
     {
         $user = User::factory()->create();
-        $tenant = Tenant::create([
+        $tenant = Tenant::forceCreate([
             'user_id' => $user->id,
             'store_name' => 'Encrypted Store',
             'subdomain' => 'encstore',
@@ -194,7 +194,7 @@ class Phase1MultiTenancyAndWalletTest extends TestCase
     public function test_wallet_service_credits_debits_and_enforces_sufficient_balance(): void
     {
         $user = User::factory()->create();
-        $tenant = Tenant::create([
+        $tenant = Tenant::forceCreate([
             'user_id' => $user->id,
             'store_name' => 'Wallet Store',
             'subdomain' => 'walletstore',

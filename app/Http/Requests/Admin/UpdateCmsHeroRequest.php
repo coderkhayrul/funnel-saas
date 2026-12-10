@@ -18,8 +18,8 @@ class UpdateCmsHeroRequest extends FormRequest
     {
         return [
             'site_name' => ['required', 'string', 'max:120'],
-            'logo_file' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
-            'hero_image_file' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+            'logo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'hero_image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_logo' => ['nullable', 'boolean'],
             'announcement_enabled' => ['nullable', 'boolean'],
             'announcement_text' => ['nullable', 'string', 'max:400'],

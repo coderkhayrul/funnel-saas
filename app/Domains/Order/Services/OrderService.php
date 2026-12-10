@@ -137,7 +137,7 @@ class OrderService
 
                 $fraudScore = $this->calculateFraudRiskScore($phone);
 
-                $order = Order::create([
+                $order = Order::forceCreate([
                     'tenant_id' => $tenant->id,
                     'funnel_page_id' => $funnelPage?->id,
                     'invoice_no' => $invoiceNo,

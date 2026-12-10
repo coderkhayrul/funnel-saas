@@ -326,8 +326,8 @@
     <section id="pricing" class="py-5"
              x-data="{
                  monthlyOrders: 300,
-                 baseFee: {{ $monthlyFee }},
-                 perOrderFee: {{ $perOrderFee }},
+                 baseFee: @js($monthlyFee),
+                 perOrderFee: @js($perOrderFee),
                  benchmarkMonthly: 2500,
                  get orderFeeTotal() { return this.monthlyOrders * this.perOrderFee; },
                  get totalMonthly() { return this.baseFee + this.orderFeeTotal; },

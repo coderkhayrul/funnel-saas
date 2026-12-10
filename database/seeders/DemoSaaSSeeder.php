@@ -49,42 +49,47 @@ class DemoSaaSSeeder extends Seeder
             ]
         );
 
-        $tenant1 = Tenant::query()->updateOrCreate(
-            ['subdomain' => 'demo1'],
-            [
-                'user_id' => $merchant1User->id,
-                'store_name' => 'Royal Fashion BD',
-                'wallet_balance' => 0.00,
-                'per_order_fee' => 1.00,
-                'courier_config' => [
-                    'sandbox_mode' => true,
-                    'default_courier' => 'steadfast',
-                ],
-                'sms_config' => [
-                    'provider' => 'sandbox',
-                    'auto_confirm_sms' => true,
-                    'auto_confirm_whatsapp' => false,
-                ],
-                'is_active' => true,
-            ]
-        );
+        $tenant1 = Tenant::query()->where('subdomain', 'demo1')->first() ?? new Tenant();
+        $tenant1->forceFill([
+            'subdomain' => 'demo1',
+            'user_id' => $merchant1User->id,
+            'store_name' => 'Royal Fashion BD',
+            'wallet_balance' => 0.00,
+            'per_order_fee' => 1.00,
+            'courier_config' => [
+                'sandbox_mode' => true,
+                'default_courier' => 'steadfast',
+            ],
+            'sms_config' => [
+                'provider' => 'sandbox',
+                'auto_confirm_sms' => true,
+                'auto_confirm_whatsapp' => false,
+            ],
+            'is_active' => true,
+        ])->save();
 
         if (WalletTransaction::withoutGlobalScope('tenant')->where('tenant_id', $tenant1->id)->count() === 0) {
             $walletService->creditBalance($tenant1, 50.00, 'Welcome signup bonus (৳50.00)', WalletTransaction::TYPE_BONUS);
             $walletService->creditBalance($tenant1, 450.00, 'bKash Wallet Recharge', WalletTransaction::TYPE_TOPUP);
         }
 
-        $product1 = Product::withoutGlobalScope('tenant')->firstOrCreate(
-            ['tenant_id' => $tenant1->id, 'sku' => 'PNJ-DEMO-01'],
-            [
+        $product1 = Product::withoutGlobalScope('tenant')
+            ->where('tenant_id', $tenant1->id)
+            ->where('sku', 'PNJ-DEMO-01')
+            ->first();
+
+        if (! $product1) {
+            $product1 = Product::withoutGlobalScope('tenant')->forceCreate([
+                'tenant_id' => $tenant1->id,
+                'sku' => 'PNJ-DEMO-01',
                 'name' => 'রয়্যাল সিল্ক পাঞ্জাবি গোল্ড এডিশন',
                 'purchase_price' => 820.00,
                 'selling_price' => 1490.00,
                 'stock_quantity' => 85,
                 'weight_grams' => 350,
                 'variants' => ['sizes' => ['M', 'L', 'XL', 'XXL'], 'colors' => ['Maroon', 'Black', 'Navy']],
-            ]
-        );
+            ]);
+        }
 
         $panjabiTemplate = FunnelTemplate::query()->where('slug', 'panjabi-royal')->first();
         if ($panjabiTemplate && $tenant1->funnelPages()->withoutGlobalScope('tenant')->count() === 0) {
@@ -102,7 +107,7 @@ class DemoSaaSSeeder extends Seeder
             ];
 
             foreach ($demoOrders1 as $row) {
-                Order::withoutGlobalScope('tenant')->create([
+                Order::withoutGlobalScope('tenant')->forceCreate([
                     'tenant_id' => $tenant1->id,
                     'funnel_page_id' => $tenant1->funnelPages()->withoutGlobalScope('tenant')->first()?->id,
                     'invoice_no' => $row[0],
@@ -125,7 +130,7 @@ class DemoSaaSSeeder extends Seeder
         }
 
         if (IncompleteLead::withoutGlobalScope('tenant')->where('tenant_id', $tenant1->id)->count() === 0) {
-            IncompleteLead::withoutGlobalScope('tenant')->create([
+            IncompleteLead::withoutGlobalScope('tenant')->forceCreate([
                 'tenant_id' => $tenant1->id,
                 'funnel_page_id' => $tenant1->funnelPages()->withoutGlobalScope('tenant')->first()?->id,
                 'session_id' => 'demo-lead-1',
@@ -135,7 +140,7 @@ class DemoSaaSSeeder extends Seeder
                 'cart_snapshot' => ['bundle' => ['label' => '২ পিস কম্বো প্যাক'], 'total' => 2790, 'delivery_zone' => 'inside_dhaka'],
                 'status' => IncompleteLead::STATUS_ABANDONED,
             ]);
-            IncompleteLead::withoutGlobalScope('tenant')->create([
+            IncompleteLead::withoutGlobalScope('tenant')->forceCreate([
                 'tenant_id' => $tenant1->id,
                 'funnel_page_id' => $tenant1->funnelPages()->withoutGlobalScope('tenant')->first()?->id,
                 'session_id' => 'demo-lead-2',
@@ -148,7 +153,7 @@ class DemoSaaSSeeder extends Seeder
         }
 
         if (DailyAdSpend::withoutGlobalScope('tenant')->where('tenant_id', $tenant1->id)->count() === 0) {
-            DailyAdSpend::withoutGlobalScope('tenant')->create([
+            DailyAdSpend::withoutGlobalScope('tenant')->forceCreate([
                 'tenant_id' => $tenant1->id,
                 'spend_date' => now()->toDateString(),
                 'platform' => DailyAdSpend::PLATFORM_META,
@@ -161,7 +166,7 @@ class DemoSaaSSeeder extends Seeder
 
         // Pending Manual Top-up Request for Admin Billing Queue testing
         if (WalletTopupRequest::withoutGlobalScope('tenant')->where('tenant_id', $tenant1->id)->count() === 0) {
-            WalletTopupRequest::withoutGlobalScope('tenant')->create([
+            WalletTopupRequest::withoutGlobalScope('tenant')->forceCreate([
                 'tenant_id' => $tenant1->id,
                 'gateway' => WalletTopupRequest::GATEWAY_BKASH_MANUAL,
                 'amount' => 1000.00,
@@ -180,10 +185,16 @@ class DemoSaaSSeeder extends Seeder
                 'password' => 'password',
             ]
         );
-        TenantStaff::withoutGlobalScope('tenant')->updateOrCreate(
-            ['tenant_id' => $tenant1->id, 'user_id' => $staffUser->id],
-            ['role' => TenantStaff::ROLE_MODERATOR, 'permissions' => ['manage_orders', 'manage_leads']]
-        );
+        $staffRecord = TenantStaff::withoutGlobalScope('tenant')
+            ->where('tenant_id', $tenant1->id)
+            ->where('user_id', $staffUser->id)
+            ->first() ?? new TenantStaff();
+        $staffRecord->forceFill([
+            'tenant_id' => $tenant1->id,
+            'user_id' => $staffUser->id,
+            'role' => TenantStaff::ROLE_MODERATOR,
+            'permissions' => ['manage_orders', 'manage_leads'],
+        ])->save();
 
         // 4. Demo Merchant 2 (demo2)
         $merchant2User = User::query()->updateOrCreate(
@@ -195,33 +206,38 @@ class DemoSaaSSeeder extends Seeder
             ]
         );
 
-        $tenant2 = Tenant::query()->updateOrCreate(
-            ['subdomain' => 'demo2'],
-            [
-                'user_id' => $merchant2User->id,
-                'store_name' => 'Pure Organic BD',
-                'wallet_balance' => 0.00,
-                'per_order_fee' => 1.00,
-                'courier_config' => ['sandbox_mode' => true, 'default_courier' => 'pathao'],
-                'is_active' => true,
-            ]
-        );
+        $tenant2 = Tenant::query()->where('subdomain', 'demo2')->first() ?? new Tenant();
+        $tenant2->forceFill([
+            'subdomain' => 'demo2',
+            'user_id' => $merchant2User->id,
+            'store_name' => 'Pure Organic BD',
+            'wallet_balance' => 0.00,
+            'per_order_fee' => 1.00,
+            'courier_config' => ['sandbox_mode' => true, 'default_courier' => 'pathao'],
+            'is_active' => true,
+        ])->save();
 
         if (WalletTransaction::withoutGlobalScope('tenant')->where('tenant_id', $tenant2->id)->count() === 0) {
             $walletService->creditBalance($tenant2, 50.00, 'Welcome signup bonus (৳50.00)', WalletTransaction::TYPE_BONUS);
             $walletService->creditBalance($tenant2, 200.00, 'Nagad Wallet Top-up', WalletTransaction::TYPE_TOPUP);
         }
 
-        $product2 = Product::withoutGlobalScope('tenant')->firstOrCreate(
-            ['tenant_id' => $tenant2->id, 'sku' => 'HON-DEMO-02'],
-            [
+        $product2 = Product::withoutGlobalScope('tenant')
+            ->where('tenant_id', $tenant2->id)
+            ->where('sku', 'HON-DEMO-02')
+            ->first();
+
+        if (! $product2) {
+            $product2 = Product::withoutGlobalScope('tenant')->forceCreate([
+                'tenant_id' => $tenant2->id,
+                'sku' => 'HON-DEMO-02',
                 'name' => 'সুন্দরবনের খাঁটি মধু ও কালোজিরা কম্বো',
                 'purchase_price' => 480.00,
                 'selling_price' => 890.00,
                 'stock_quantity' => 120,
                 'weight_grams' => 750,
-            ]
-        );
+            ]);
+        }
 
         $honeyTemplate = FunnelTemplate::query()->where('slug', 'organic-honey-combo')->first();
         if ($honeyTemplate && $tenant2->funnelPages()->withoutGlobalScope('tenant')->count() === 0) {
@@ -230,7 +246,7 @@ class DemoSaaSSeeder extends Seeder
         }
 
         if ($tenant2->orders()->withoutGlobalScope('tenant')->count() === 0) {
-            Order::withoutGlobalScope('tenant')->create([
+            Order::withoutGlobalScope('tenant')->forceCreate([
                 'tenant_id' => $tenant2->id,
                 'funnel_page_id' => $tenant2->funnelPages()->withoutGlobalScope('tenant')->first()?->id,
                 'invoice_no' => 'INV-D2001',

@@ -63,7 +63,7 @@ class Phase4StorefrontCheckoutAndOrdersTest extends TestCase
             ->assertSee('সাময়িকভাবে বন্ধ রয়েছে');
 
         // Low wallet balance returns 503 store-unavailable
-        $tenant->update(['is_active' => true, 'wallet_balance' => 0.50]);
+        $tenant->forceFill(['is_active' => true, 'wallet_balance' => 0.50])->save();
         app()->forgetInstance('current_tenant');
         $this->get("{$host}/{$funnel->slug}")
             ->assertStatus(503)
@@ -169,7 +169,7 @@ class Phase4StorefrontCheckoutAndOrdersTest extends TestCase
             ->assertSee('COD PAYABLE');
 
         // 4. Leads Dashboard & Manual Convert to Order
-        $abandonedLead = IncompleteLead::withoutGlobalScope('tenant')->create([
+        $abandonedLead = IncompleteLead::withoutGlobalScope('tenant')->forceCreate([
             'tenant_id' => $tenant->id,
             'funnel_page_id' => $funnel->id,
             'session_id' => 'manual-sess',

@@ -29,9 +29,9 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/templates/{funnelTemplate:slug}/preview', [HomeController::class, 'previewTemplate'])->name('templates.preview');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth')->name('login.attempt');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:auth')->name('register.store');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::post('/impersonate/leave', [ImpersonationController::class, 'leave'])
@@ -107,7 +107,9 @@ Route::middleware(['tenant.owner'])
             Route::post('/orders/bulk-courier', [OrderController::class, 'bulkSendToCourier'])->name('orders.bulk-courier');
             Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.update-status');
             Route::post('/orders/{order}/courier', [OrderController::class, 'sendToCourier'])->name('orders.courier');
-            Route::post('/orders/{order}/fraud-refresh', [OrderController::class, 'refreshFraudScore'])->name('orders.fraud-refresh');
+            Route::post('/orders/{order}/fraud-refresh', [OrderController::class, 'refreshFraudScore'])
+                ->middleware('throttle:fraud-check')
+                ->name('orders.fraud-refresh');
         });
 
         Route::middleware('tenant.permission:manage_leads')->group(function (): void {
@@ -151,8 +153,12 @@ Route::post('/webhooks/uddoktapay/{topupRequest}', [WalletController::class, 'ud
 
 // Public Storefront Endpoints (Tenant Subdomains & Custom Domains)
 Route::get('/csrf-token', [StorefrontController::class, 'csrfToken'])->name('storefront.csrf-token');
-Route::post('/capture-lead', [StorefrontController::class, 'captureLead'])->name('storefront.capture-lead');
-Route::post('/checkout', [StorefrontController::class, 'checkout'])->name('storefront.checkout');
+Route::post('/capture-lead', [StorefrontController::class, 'captureLead'])
+    ->middleware('throttle:lead-capture')
+    ->name('storefront.capture-lead');
+Route::post('/checkout', [StorefrontController::class, 'checkout'])
+    ->middleware('throttle:checkout')
+    ->name('storefront.checkout');
 Route::get('/{slug}/thank-you/{invoiceNo}', [StorefrontController::class, 'thankYou'])->name('storefront.thank-you');
 
 // Storefront catch-all funnel route MUST remain at the very bottom.

@@ -55,16 +55,19 @@ class StaffManagementService
                 $data['permissions'] ?? []
             ));
 
-            return TenantStaff::withoutGlobalScope('tenant')->updateOrCreate(
-                [
-                    'tenant_id' => $tenant->id,
-                    'user_id' => $user->id,
-                ],
-                [
-                    'role' => $data['role'] ?? TenantStaff::ROLE_MODERATOR,
-                    'permissions' => $permissions,
-                ]
-            );
+            $staff = TenantStaff::withoutGlobalScope('tenant')
+                ->where('tenant_id', $tenant->id)
+                ->where('user_id', $user->id)
+                ->first() ?? new TenantStaff();
+
+            $staff->forceFill([
+                'tenant_id' => $tenant->id,
+                'user_id' => $user->id,
+                'role' => $data['role'] ?? TenantStaff::ROLE_MODERATOR,
+                'permissions' => $permissions,
+            ])->save();
+
+            return $staff;
         });
     }
 

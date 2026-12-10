@@ -20,7 +20,6 @@ class WalletTransaction extends Model
     public const TYPE_ADJUSTMENT = 'adjustment';
 
     protected $fillable = [
-        'tenant_id',
         'type',
         'amount',
         'balance_after',

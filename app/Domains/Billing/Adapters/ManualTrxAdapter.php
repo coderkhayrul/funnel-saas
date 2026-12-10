@@ -16,7 +16,7 @@ class ManualTrxAdapter implements PaymentGatewayInterface
      */
     public function initiateTopup(Tenant $tenant, float $amount, array $payload = []): array
     {
-        $topupRequest = WalletTopupRequest::withoutGlobalScope('tenant')->create([
+        $topupRequest = WalletTopupRequest::withoutGlobalScope('tenant')->forceCreate([
             'tenant_id' => $tenant->id,
             'gateway' => (string) ($payload['gateway'] ?? WalletTopupRequest::GATEWAY_BKASH_MANUAL),
             'amount' => number_format($amount, 2, '.', ''),

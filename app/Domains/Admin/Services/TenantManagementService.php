@@ -12,6 +12,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class TenantManagementService
 {
@@ -76,6 +77,16 @@ class TenantManagementService
      */
     public function adjustWallet(Tenant $tenant, string $direction, float $amount, string $description): WalletTransaction
     {
+        Log::warning('Admin manual wallet adjustment executed', [
+            'admin_id' => Auth::id(),
+            'tenant_id' => $tenant->id,
+            'direction' => $direction,
+            'amount' => $amount,
+            'description' => $description,
+            'ip' => request()->ip(),
+            'timestamp' => now()->toIso8601String(),
+        ]);
+
         if ($direction === 'debit') {
             return $this->walletService->debit(
                 $tenant,
@@ -108,6 +119,14 @@ class TenantManagementService
         session()->put('impersonator_id', $superAdmin->id);
         session()->put('impersonator_return_url', "{$scheme}://{$centralDomain}{$portSuffix}/admin/tenants");
 
+        Log::warning('Admin impersonation started', [
+            'admin_id' => $superAdmin->id,
+            'target_tenant_id' => $tenant->id,
+            'target_subdomain' => $tenant->subdomain,
+            'ip' => $request->ip(),
+            'timestamp' => now()->toIso8601String(),
+        ]);
+
         if ($tenant->owner) {
             Auth::login($tenant->owner);
         } else {
@@ -128,6 +147,12 @@ class TenantManagementService
         $returnUrl = session()->pull('impersonator_return_url');
 
         if ($impersonatorId) {
+            Log::warning('Admin impersonation ended', [
+                'admin_id' => $impersonatorId,
+                'ip' => $request->ip(),
+                'timestamp' => now()->toIso8601String(),
+            ]);
+
             $superAdmin = User::query()
                 ->where('id', $impersonatorId)
                 ->where('is_super_admin', true)

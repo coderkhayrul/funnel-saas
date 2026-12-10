@@ -27,7 +27,6 @@ class Order extends Model
     public ?string $trackingEventId = null;
 
     protected $fillable = [
-        'tenant_id',
         'funnel_page_id',
         'invoice_no',
         'customer_name',

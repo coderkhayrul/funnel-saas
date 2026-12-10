@@ -56,7 +56,7 @@ class FunnelService
 
             $slug = $this->generateUniqueSlug($tenant, $template->slug);
 
-            return FunnelPage::create([
+            return FunnelPage::forceCreate([
                 'tenant_id' => $tenant->id,
                 'product_id' => $linkedProduct?->id,
                 'funnel_template_id' => $template->id,

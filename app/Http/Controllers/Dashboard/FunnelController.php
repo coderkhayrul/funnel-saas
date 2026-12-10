@@ -18,6 +18,8 @@ class FunnelController extends Controller
 
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', FunnelPage::class);
+
         /** @var Tenant $tenant */
         $tenant = app('current_tenant');
 
@@ -32,6 +34,8 @@ class FunnelController extends Controller
 
     public function preview(FunnelPage $funnelPage): View
     {
+        $this->authorize('view', $funnelPage);
+
         $funnelPage->loadMissing('product');
 
         return view('dashboard.funnels.preview', [
@@ -41,6 +45,8 @@ class FunnelController extends Controller
 
     public function togglePublish(FunnelPage $funnelPage): RedirectResponse
     {
+        $this->authorize('update', $funnelPage);
+
         $updated = $this->funnelService->togglePublish($funnelPage);
 
         $message = $updated->is_published
@@ -54,6 +60,8 @@ class FunnelController extends Controller
 
     public function destroy(FunnelPage $funnelPage): RedirectResponse
     {
+        $this->authorize('delete', $funnelPage);
+
         $this->funnelService->deleteFunnel($funnelPage);
 
         return redirect()

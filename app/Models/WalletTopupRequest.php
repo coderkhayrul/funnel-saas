@@ -20,7 +20,6 @@ class WalletTopupRequest extends Model
     public const GATEWAY_UDDOKTAPAY = 'uddoktapay';
 
     protected $fillable = [
-        'tenant_id',
         'gateway',
         'amount',
         'trx_id',

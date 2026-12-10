@@ -11,6 +11,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProductService
 {
@@ -53,9 +54,9 @@ class ProductService
     public function create(Tenant $tenant, array $data, ?UploadedFile $image = null): Product
     {
         return DB::transaction(function () use ($tenant, $data, $image): Product {
-            $imagePath = $image ? $image->store('products', 'public') : null;
+            $imagePath = $image ? $this->storeImage($image) : null;
 
-            return Product::create([
+            return Product::forceCreate([
                 'tenant_id' => $tenant->id,
                 'name' => $data['name'],
                 'sku' => $data['sku'] ?? null,
@@ -83,7 +84,7 @@ class ProductService
                 if ($product->image) {
                     Storage::disk('public')->delete($product->image);
                 }
-                $imagePath = $image->store('products', 'public');
+                $imagePath = $this->storeImage($image);
             } elseif (! empty($data['remove_image']) && $product->image) {
                 Storage::disk('public')->delete($product->image);
                 $imagePath = null;
@@ -179,5 +180,15 @@ class ProductService
         }
 
         return array_values(array_filter(array_map('trim', explode(',', $raw)), fn (string $v): bool => $v !== ''));
+    }
+
+    /**
+     * Store an uploaded product image using a randomized UUID filename.
+     */
+    protected function storeImage(UploadedFile $image): string
+    {
+        $extension = strtolower($image->getClientOriginalExtension() ?: $image->extension() ?: 'png');
+
+        return (string) $image->storeAs('products', Str::uuid() . '.' . $extension, 'public');
     }
 }

@@ -47,7 +47,7 @@ class WalletService
                 $lockedTenant->wallet_balance = number_format($newBalance, 2, '.', '');
                 $lockedTenant->save();
 
-                $transaction = WalletTransaction::withoutGlobalScope('tenant')->create([
+                $transaction = WalletTransaction::withoutGlobalScope('tenant')->forceCreate([
                     'tenant_id' => $lockedTenant->getKey(),
                     'type' => $type,
                     'amount' => number_format($normalizedAmount, 2, '.', ''),
@@ -101,7 +101,7 @@ class WalletService
                 $lockedTenant->wallet_balance = number_format($newBalance, 2, '.', '');
                 $lockedTenant->save();
 
-                $transaction = WalletTransaction::withoutGlobalScope('tenant')->create([
+                $transaction = WalletTransaction::withoutGlobalScope('tenant')->forceCreate([
                     'tenant_id' => $lockedTenant->getKey(),
                     'type' => $type,
                     'amount' => number_format($normalizedAmount, 2, '.', ''),

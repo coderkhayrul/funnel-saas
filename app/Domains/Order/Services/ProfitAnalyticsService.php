@@ -174,7 +174,7 @@ class ProfitAnalyticsService
             $rate = round((float) ($data['exchange_rate'] ?? 120.00), 2);
             $bdt = round($usd * $rate, 2);
 
-            return DailyAdSpend::create([
+            return DailyAdSpend::forceCreate([
                 'tenant_id' => $tenant->id,
                 'spend_date' => $data['spend_date'],
                 'platform' => $data['platform'],

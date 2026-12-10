@@ -24,7 +24,7 @@ class UpdateCmsTestimonialsFaqRequest extends FormRequest
             'testimonials.*.rating' => ['required', 'integer', 'min:1', 'max:5'],
             'testimonials.*.quote' => ['required', 'string', 'max:1000'],
             'testimonial_avatars' => ['nullable', 'array'],
-            'testimonial_avatars.*' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'testimonial_avatars.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'faqs' => ['nullable', 'array', 'max:30'],
             'faqs.*.question' => ['required', 'string', 'max:400'],
             'faqs.*.answer' => ['required', 'string', 'max:2000'],

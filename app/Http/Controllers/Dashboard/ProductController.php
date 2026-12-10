@@ -20,6 +20,8 @@ class ProductController extends Controller
 
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', Product::class);
+
         /** @var Tenant $tenant */
         $tenant = app('current_tenant');
         $search = $request->string('search')->trim()->toString();
@@ -32,6 +34,8 @@ class ProductController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', Product::class);
+
         return view('dashboard.products.create', [
             'product' => new Product(),
         ]);
@@ -39,6 +43,8 @@ class ProductController extends Controller
 
     public function store(StoreProductRequest $request): RedirectResponse
     {
+        $this->authorize('create', Product::class);
+
         /** @var Tenant $tenant */
         $tenant = app('current_tenant');
 
@@ -55,6 +61,8 @@ class ProductController extends Controller
 
     public function edit(Product $product): View
     {
+        $this->authorize('view', $product);
+
         return view('dashboard.products.edit', [
             'product' => $product,
         ]);
@@ -62,6 +70,8 @@ class ProductController extends Controller
 
     public function update(UpdateProductRequest $request, Product $product): RedirectResponse
     {
+        $this->authorize('update', $product);
+
         $this->productService->update(
             $product,
             $request->validated(),
@@ -75,6 +85,8 @@ class ProductController extends Controller
 
     public function destroy(Product $product): RedirectResponse
     {
+        $this->authorize('delete', $product);
+
         $this->productService->delete($product);
 
         return redirect()

@@ -16,7 +16,19 @@ class IdentifyTenant
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $host = strtolower($request->getHost());
+        $rawHeaderHost = strtolower(trim((string) $request->headers->get('host', '')));
+        $headerHostWithoutPort = (string) preg_replace('/:\d+$/', '', $rawHeaderHost);
+
+        if ($headerHostWithoutPort !== '' && (strlen($headerHostWithoutPort) > 255 || ! preg_match('/^[a-z0-9.-]+$/', $headerHostWithoutPort))) {
+            abort(400, 'Invalid host header.');
+        }
+
+        $host = strtolower(trim($request->getHost()));
+
+        if ($host === '' || strlen($host) > 255 || ! preg_match('/^[a-z0-9.-]+$/', $host)) {
+            abort(400, 'Invalid host header.');
+        }
+
         $centralDomains = static::centralDomains();
 
         $this->configureSessionDomain($host, $centralDomains);

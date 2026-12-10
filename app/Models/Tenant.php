@@ -20,12 +20,22 @@ class Tenant extends Model
         'custom_domain',
         'custom_domain_status',
         'custom_domain_verified_at',
-        'wallet_balance',
         'per_order_fee',
         'tracking_config',
         'courier_config',
         'sms_config',
         'is_active',
+    ];
+
+    /**
+     * Hide encrypted API credentials from serialization and browser props.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'courier_config',
+        'tracking_config',
+        'sms_config',
     ];
 
     /**

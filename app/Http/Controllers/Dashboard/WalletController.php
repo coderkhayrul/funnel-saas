@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Domains\Billing\Adapters\UddoktaPayAdapter;
 use App\Domains\Billing\Services\BillingService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\ManualTopupRequest;
@@ -16,7 +17,8 @@ use Illuminate\Http\Request;
 class WalletController extends Controller
 {
     public function __construct(
-        protected BillingService $billingService
+        protected BillingService $billingService,
+        protected UddoktaPayAdapter $uddoktaPayAdapter
     ) {}
 
     public function index(): View
@@ -107,6 +109,12 @@ class WalletController extends Controller
 
     public function uddoktapayWebhook(Request $request, int $topupRequest): JsonResponse
     {
+        if (! $this->uddoktaPayAdapter->verifyWebhookSignature($request)) {
+            return response()->json([
+                'error' => 'Invalid webhook signature.',
+            ], 401);
+        }
+
         $record = WalletTopupRequest::withoutGlobalScope('tenant')->findOrFail($topupRequest);
         $tenant = Tenant::query()->findOrFail($record->tenant_id);
 
